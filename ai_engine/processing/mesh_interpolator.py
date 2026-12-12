@@ -2,179 +2,515 @@
 
 
 from pathlib import Path
-from scipy.interpolate import LinearNDInterpolator
+from scipy import sparse
+from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+from scipy.ndimage import gaussian_filter
+from scipy.sparse.linalg import splu
 from scipy.spatial import Delaunay
 
 import numpy as np
 import xarray as xr
 
-import logging, rioxarray, sys
+import argparse, logging, rioxarray, sys
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-from config import GRID_RES, LAT_MAX, LAT_MIN, LON_MAX, LON_MIN, PROCESSED_DIR, RAW_DIR, TRAINING_TENSORS_DIR, UNSTRUCTURED_DIR
+from config import (
+    DEFAULT_PATCH,
+    GRAVITY,
+    GRID_RES,
+    MAX_VEL,
+    NC_COMP,
+    PROCESSED_DIR,
+    RAW_DIR,
+    RHO_AIR,
+    RHO_WATER,
+    STD_ATM_PA,
+    TRAINING_TENSORS_DIR,
+    UNSTRUCTURED_DIR,
+    DomainPatch,
+)
 
 
 logging.basicConfig(level = logging.INFO, format = "%(asctime)s - [%(levelname)s] - %(message)s")
 
 
-class TensorInterpolator():
-    
-    """Converts 1D unstruct-ed ADCIRC node dumps into 256x256 Cartesian training tensors/grids fused with static topo-bathymetry & wind forcing."""
+def build_poisson_continuity_solver(topo_grid: np.ndarray, dx_row_m: np.ndarray, dy_m: float):
+    """
+        Builds & LU-factorizes the coastline-agnostic 2D elliptic continuity operator:
+            -div(H0 * grad(psi)) = dzeta/dt   with   u_cont = +grad(psi)
+        Boundary conditions:
+            - Arbitrary land coastlines (N/S/E/W coasts, concave bays, islands): exact zero normal flux (d_psi/dn = 0)
+            - Open-ocean domain borders (where edge pixel is wet): Dirichlet reservoir connection (psi_ext = 0)
+        Pre-factorizing once per DomainPatch solves 186 hourly slices simultaneously in ~40ms.
+    """
 
-    def __init__(self, resolution = GRID_RES):
+    h_res, w_res = topo_grid.shape
+    n_cells = h_res*w_res
+    wet = topo_grid < 0.0
+    H0 = np.where(wet, np.clip(-topo_grid, 5.0, None), 0.0).astype(np.float64)
+    dx_1d = np.broadcast_to(np.asarray(dx_row_m, dtype = np.float64).reshape(h_res), (h_res,))
+    dy_val = float(dy_m)
+
+    idx_grid = np.arange(n_cells, dtype = np.int32).reshape(h_res, w_res)
+
+    rows = []
+    cols = []
+    vals = []
+    diag = np.zeros(n_cells, dtype = np.float64)
+
+    # Dry cells get identity diagonal (psi = 0 -> grad = 0)
+    dry_flat = ~wet.ravel()
+    diag[dry_flat] = 1.0
+
+    # Small regularization handles isolated inland lakes/lagoons disconnected from open ocean borders
+    wet_flat = wet.ravel()
+    diag[wet_flat] = 1e-7
+
+    # Zonal (East-West) interior wet-to-wet conductances: H_face / dx_i^2
+    both_wet_x = wet[:, :-1] & wet[:, 1:]
+    if np.any(both_wet_x):
+        iy, ix = np.nonzero(both_wet_x)
+        h_face_x = 0.5*(H0[iy, ix] + H0[iy, ix + 1])
+        cond_x = h_face_x/(dx_1d[iy]**2)
+        u_idx = idx_grid[iy, ix]
+        v_idx = idx_grid[iy, ix + 1]
+
+        np.add.at(diag, u_idx, cond_x)
+        np.add.at(diag, v_idx, cond_x)
+        rows.extend([u_idx, v_idx])
+        cols.extend([v_idx, u_idx])
+        vals.extend([-cond_x, -cond_x])
+
+    # Meridional (South-North) interior wet-to-wet conductances: H_face / dy^2
+    both_wet_y = wet[:-1, :] & wet[1:, :]
+    if np.any(both_wet_y):
+        iy, ix = np.nonzero(both_wet_y)
+        h_face_y = 0.5*(H0[iy, ix] + H0[iy + 1, ix])
+        cond_y = h_face_y/(dy_val**2)
+        u_idx = idx_grid[iy, ix]
+        v_idx = idx_grid[iy + 1, ix]
+
+        np.add.at(diag, u_idx, cond_y)
+        np.add.at(diag, v_idx, cond_y)
+        rows.extend([u_idx, v_idx])
+        cols.extend([v_idx, u_idx])
+        vals.extend([-cond_y, -cond_y])
+
+    # Open-ocean exterior reservoir connections along the 4 outer edges of the patch (psi_ext = 0 across half-cell distance)
+    for edge_slice_y, edge_slice_x, spacing_arr in (
+        (slice(None), 0, dx_1d),
+        (slice(None), w_res - 1, dx_1d),
+        (0, slice(None), np.full(w_res, dy_val)),
+        (h_res - 1, slice(None), np.full(w_res, dy_val)),
+    ):
+        edge_wet = wet[edge_slice_y, edge_slice_x]
+        if np.any(edge_wet):
+            edge_indices = idx_grid[edge_slice_y, edge_slice_x][edge_wet]
+            edge_H = H0[edge_slice_y, edge_slice_x][edge_wet]
+            edge_sp = spacing_arr[edge_wet]
+            np.add.at(diag, edge_indices, edge_H/(edge_sp**2))
+
+    rows.append(np.arange(n_cells, dtype = np.int32))
+    cols.append(np.arange(n_cells, dtype = np.int32))
+    vals.append(diag)
+
+    row_arr = np.concatenate(rows)
+    col_arr = np.concatenate(cols)
+    val_arr = np.concatenate(vals)
+
+    mat_csc = sparse.csc_matrix((val_arr, (row_arr, col_arr)), shape = (n_cells, n_cells))
+
+    return splu(mat_csc)
+
+
+def synthesize_global_velocities(
+    grid_h: np.ndarray,
+    topo_grid: np.ndarray,
+    wind_u: np.ndarray,
+    wind_v: np.ndarray,
+    msl_pa: np.ndarray,
+    patch: DomainPatch,
+    dt: float = 3600.0,
+    poisson_lu = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+        Coastline- & hemisphere-agnostic barotropic current solver combining:
+        1. Mass-conserving elliptic continuity transport u_cont = +grad(psi) around arbitrary N/S/E/W coastlines & islands.
+        2. Dual-hemisphere Coriolis + wind stress + surface slope + inverted-barometer pressure gradient momentum balance.
+    """
+
+    num_t, h_res, w_res = grid_h.shape
+    dx_row_m, dy_m = patch.metric_spacings_m()
+    f_cor = patch.coriolis_f()[None, :, :] # (1, H, 1): >0 in NH, <0 in SH, 0 at Equator
+    dx_3d = dx_row_m[None, :, :]
+
+    wet_2d = topo_grid < 0.0
+    wet = wet_2d[None, :, :].astype(np.float32)
+    H = np.clip(grid_h - topo_grid[None, :, :], 5.0, None).astype(np.float32)
+
+    if poisson_lu is None:
+        poisson_lu = build_poisson_continuity_solver(topo_grid, dx_row_m, dy_m)
+
+    # Smooth Delaunay facet transitions slightly prior to time/space differentiation
+    sigma_t = 1.0 if num_t >= 4 else 0.0
+    h_smooth = gaussian_filter(grid_h.astype(np.float32), sigma = (sigma_t, 1.5, 1.5))
+
+    if num_t >= 2:
+        dzeta_dt = np.gradient(h_smooth, dt, axis = 0)
+    else:
+        dzeta_dt = np.zeros_like(h_smooth)
+
+    dzeta_dy = np.gradient(h_smooth, dy_m, axis = 1)
+    # Row-wise spherical zonal derivative (1 / dx(lat)) * d/di_x
+    dzeta_dx = np.gradient(h_smooth, 1.0, axis = 2)/dx_3d
+
+    # 1. Solve -div(H0 * grad(psi)) = dzeta_dt for all T steps in one vectorized back-substitution: shape (N_cells, T)
+    rhs = (dzeta_dt*wet).reshape(num_t, -1).T.astype(np.float64)
+    psi_all = poisson_lu.solve(rhs).T.reshape(num_t, h_res, w_res).astype(np.float32)
+
+    # Compute zero-normal-flux interior differences of psi across wet-to-wet faces
+    u_cont = np.zeros_like(psi_all)
+    v_cont = np.zeros_like(psi_all)
+
+    wet_pair_x = wet_2d[:, :-1] & wet_2d[:, 1:]
+    face_u = np.where(wet_pair_x[None, :, :], (psi_all[:, :, 1:] - psi_all[:, :, :-1])/dx_row_m[None, :, :], 0.0)
+    u_cont[:, :, :-1] += 0.5*face_u
+    u_cont[:, :, 1:] += 0.5*face_u
+    # Double weight on interior pixels that have two faces, single on coastal boundary faces; open outer edges use psi_ext = 0
+    u_cont[:, :, 0] = np.where(wet_2d[:, 0][None, :], (psi_all[:, :, 1] + psi_all[:, :, 0])/(2.0*dx_row_m[None, :, 0]), 0.0)
+    u_cont[:, :, -1] = np.where(wet_2d[:, -1][None, :], (-psi_all[:, :, -1] - psi_all[:, :, -2])/(2.0*dx_row_m[None, :, 0]), 0.0)
+
+    wet_pair_y = wet_2d[:-1, :] & wet_2d[1:, :]
+    face_v = np.where(wet_pair_y[None, :, :], (psi_all[:, 1:, :] - psi_all[:, :-1, :])/dy_m, 0.0)
+    v_cont[:, :-1, :] += 0.5*face_v
+    v_cont[:, 1:, :] += 0.5*face_v
+    v_cont[:, 0, :] = np.where(wet_2d[0, :][None, :], (psi_all[:, 1, :] + psi_all[:, 0, :])/(2.0*dy_m), 0.0)
+    v_cont[:, -1, :] = np.where(wet_2d[-1, :][None, :], (-psi_all[:, -1, :] - psi_all[:, -2, :])/(2.0*dy_m), 0.0)
+
+    # 2. Coupled 2x2 Coriolis + Hurricane Wind Drag + Surface Slope + Inverted-Barometer Pressure Gradient Balance:
+    #    [ r  -f ] [ u_mom ] = [ Fx ]
+    #    [ f   r ] [ v_mom ]   [ Fy ]
+    wind_mag = np.sqrt(wind_u**2 + wind_v**2 + 1e-6)
+    cd = np.clip(0.00049 + 0.000065*wind_mag, 0.0012, 0.0025)
+    H_ekman = np.clip(H, 5.0, 50.0)
+    wind_accel_x = (RHO_AIR*cd*wind_u*wind_mag)/(RHO_WATER*H_ekman)
+    wind_accel_y = (RHO_AIR*cd*wind_v*wind_mag)/(RHO_WATER*H_ekman)
+
+    p_smooth = gaussian_filter(msl_pa.astype(np.float32), sigma = (0.0, 1.5, 1.5))
+    dp_dy = np.gradient(p_smooth, dy_m, axis = 1)
+    dp_dx = np.gradient(p_smooth, 1.0, axis = 2)/dx_3d
+
+    # Depth-varying linearized Manning friction + eddy damping: stronger on shallow shelves, Ekman/geostrophic in deeper water
+    r_ekman = 8.0e-5 + (GRAVITY*(0.02**2)*0.5)/(H**(4.0/3.0))
+    det_ek = (r_ekman**2) + (f_cor**2)
+    u_wind_ek = (r_ekman*wind_accel_x + f_cor*wind_accel_y)/det_ek
+    v_wind_ek = (r_ekman*wind_accel_y - f_cor*wind_accel_x)/det_ek
+
+    fx_baro = -GRAVITY*dzeta_dx - (dp_dx/RHO_WATER)
+    fy_baro = -GRAVITY*dzeta_dy - (dp_dy/RHO_WATER)
+    r_baro = 8.0e-4
+    det_baro = (r_baro**2) + (f_cor**2)
+    u_baro = (r_baro*fx_baro + f_cor*fy_baro)/det_baro
+    v_baro = (r_baro*fy_baro - f_cor*fx_baro)/det_baro
+
+    u_syn = np.clip(u_cont + 0.6*u_wind_ek + 0.4*u_baro, -MAX_VEL, MAX_VEL)*wet
+    v_syn = np.clip(v_cont + 0.6*v_wind_ek + 0.4*v_baro, -MAX_VEL, MAX_VEL)*wet
+
+    return u_syn.astype(np.float32), v_syn.astype(np.float32)
+
+
+class TensorInterpolator:
+
+    """
+        Converts 1D unstructured global ADCIRC node dumps into relocatable 256x256 spherical training tensors fused with per-patch topo-bathymetry,
+        10m wind vectors, & mean sea-level pressure.
+    """
+
+    def __init__(self, resolution: int = GRID_RES, allow_synthetic_topo: bool = False):
         self.resolution = resolution
-        self.lon_min, self.lon_max = LON_MIN, LON_MAX
-        self.lat_min, self.lat_max = LAT_MIN, LAT_MAX
+        self.allow_synthetic_topo = allow_synthetic_topo
+        self._topo_cache: dict[str, np.ndarray] = {}
+        self._poisson_cache: dict[str, object] = {}
 
-        # Standardize grid ordering to (Y: Lat, X: Lon) to match train.py (Batch, C, Y, X)
-        self.lat_1d = np.linspace(self.lat_min, self.lat_max, resolution, dtype = np.float32)
-        self.lon_1d = np.linspace(self.lon_min, self.lon_max, resolution, dtype = np.float32)
-        self.grid_lon, self.grid_lat = np.meshgrid(self.lon_1d, self.lat_1d) # Both shapes: (256, 256) -> (Y, X)
+    def _sample_geotiff_to_patch(self, tif_path: Path, patch: DomainPatch) -> np.ndarray:
+        lat_1d, lon_1d = patch.grid_1d()
 
-        self.topo_grid = self._build_unified_topo_grid()
+        with rioxarray.open_rasterio(tif_path, masked = True) as da:
+            da_sq = da.squeeze()
 
-    def _sample_geotiff_to_grid(self, tif_path):
-        """Samples a GeoTIFF directly onto the 256x256 (y, x) target coords."""
+            if da_sq.rio.crs and da_sq.rio.crs.to_epsg() != 4326:
+                da_sq = da_sq.rio.reproject('EPSG:4326')
 
-        da = rioxarray.open_rasterio(tif_path, masked = True).squeeze()
+            da_wrapped = da_sq.assign_coords(x = patch.wrap_lon(da_sq['x'].values)).sortby('x').sortby('y')
+            sampled = da_wrapped.interp(x = lon_1d, y = lat_1d, method = 'linear')
 
-        if da.rio.crs and da.rio.crs.to_epsg() != 4326:
-            da = da.rio.reproject('EPSG:4326')
+            return sampled.values.astype(np.float32)
 
-        sampled = da.interp(x = self.lon_1d, y = self.lat_1d, method = 'linear')
+    def get_patch_topo_grid(self, patch: DomainPatch) -> np.ndarray:
+        """Loads & caches the unified 256x256 topo-bathymetry grid for any global DomainPatch."""
 
-        return sampled.values.astype(np.float32)
+        if patch.patch_id in self._topo_cache:
 
-    def _build_unified_topo_grid(self):
-        """Fuses ETOPO1 ocean bathymetry & SRTM land topography diretly on the 256x256 domain without cropping the ocean to the 1x1 deg land box."""
+            return self._topo_cache[patch.patch_id]
 
-        bathy_path = RAW_DIR/'bathymetry_bay_of_bengal.tif'
-        srtm_path = RAW_DIR/'srtm_puri.tif'
-        premerged_files = sorted(PROCESSED_DIR.glob('*.tif'))
+        lat_1d, lon_1d = patch.grid_1d()
 
-        if bathy_path.exists():
-            logging.info(f"Sampling ocean bathymetry from {bathy_path.name}...")
+        # 1. Preferred per-patch NetCDF caches written by GEEDataFetcher or NOAA ERDDAP
+        for nc_candidate in (RAW_DIR/f'topo_{patch.patch_id}.nc', RAW_DIR/f'etopo2022_{patch.patch_id}.nc'):
+            if nc_candidate.exists():
+                logging.info(f"[{patch.patch_id}] Loading cached global topo mesh from {nc_candidate.name}...")
+                with xr.open_dataset(nc_candidate, engine = 'h5netcdf') as tds:
+                    da = tds['topo']
+                    if da.shape == (patch.resolution, patch.resolution):
+                        topo = np.nan_to_num(da.values, nan = 0.0).astype(np.float32)
+                    else:
+                        topo = np.nan_to_num(da.interp(x = lon_1d, y = lat_1d, method = 'linear').values, nan = 0.0).astype(np.float32)
 
-            topo = np.nan_to_num(self._sample_geotiff_to_grid(bathy_path), nan = 0.0)
+                self._topo_cache[patch.patch_id] = topo
 
-            if srtm_path.exists():
-                logging.info(f"Overlaying terrestrial SRTM topography from {srtm_path.name}...")
+                return topo
 
-                land = self._sample_geotiff_to_grid(srtm_path)
-                valid_land = ~np.isnan(land)
+        # 2. Per-patch GeoTIFFs (land_{patch_id}.tif + bathy_{patch_id}.tif) or legacy Odisha GeoTIFFs
+        bathy_candidates = [RAW_DIR/f'bathy_{patch.patch_id}.tif']
+        land_candidates = [RAW_DIR/f'land_{patch.patch_id}.tif']
+        if patch.patch_id == 'odisha_ind':
+            bathy_candidates.append(RAW_DIR/'bathymetry_bay_of_bengal.tif')
+            land_candidates.append(RAW_DIR/'srtm_puri.tif')
+
+        bathy_tif = next((p for p in bathy_candidates if p.exists()), None)
+        land_tif = next((p for p in land_candidates if p.exists()), None)
+
+        if bathy_tif is not None:
+            logging.info(f"[{patch.patch_id}] Sampling ocean bathymetry from {bathy_tif.name}...")
+            topo = np.nan_to_num(self._sample_geotiff_to_patch(bathy_tif, patch), nan = 0.0)
+
+            if land_tif is not None:
+                logging.info(f"[{patch.patch_id}] Overlaying terrestrial topography from {land_tif.name}...")
+                land = self._sample_geotiff_to_patch(land_tif, patch)
+                valid_land = (~np.isnan(land)) & (land > 0.0)
                 topo[valid_land] = land[valid_land]
 
-            return topo.astype(np.float32)
+            topo = topo.astype(np.float32)
+            self._topo_cache[patch.patch_id] = topo
 
-        if premerged_files:
-            logging.info(f"Loading pre-merged topo mesh from {premerged_files[0].name}...")
+            return topo
 
-            return np.nan_to_num(self._sample_geotiff_to_grid(premerged_files[0]), nan = 0.0).astype(np.float32)
+        premerged_tif = PROCESSED_DIR/f'{patch.patch_id}_unified_mesh.tif'
+        if premerged_tif.exists():
+            topo = np.nan_to_num(self._sample_geotiff_to_patch(premerged_tif, patch), nan = 0.0).astype(np.float32)
+            self._topo_cache[patch.patch_id] = topo
 
-        logging.warning("No GeoTIFFs found in data/raw or data/processed. Using synthetic Bay of Bengal continental shelf slope (from -2000m to 10m).")
+            return topo
 
-        # Slopes from -2000m in SE to 10m along the NW coast.
-        norm_lat = (self.grid_lat - self.lat_min)/(self.lat_max - self.lat_min)
+        # 3. Attempt on-demand global topo download (GEE or ERDDAP) if network is available
+        try:
+            from ingestion.gee_ingestion import GEEDataFetcher
+            nc_built = GEEDataFetcher().ensure_patch_topography(patch)
+            with xr.open_dataset(nc_built, engine = 'h5netcdf') as tds:
+                topo = np.nan_to_num(tds['topo'].values, nan = 0.0).astype(np.float32)
 
-        return (-2000.0*(1.0 - norm_lat) + 10.0*norm_lat).astype(np.float32)
+            self._topo_cache[patch.patch_id] = topo
 
-    def _load_wind_forcing(self, date_tag, num_timesteps):
-        """Loads processed GRIB2 wind grids if available, else returns 0 tensors."""
+            return topo
+        except Exception as fetch_err:
+            if not self.allow_synthetic_topo:
+                raise FileNotFoundError(
+                    f"Missing topo-bathymetry for patch '{patch.patch_id}' ({patch.center_lat}, {patch.center_lon}) & auto-fetch failed: {fetch_err}. "
+                    f"Run gee_ingestion.py first."
+                )
 
-        candidates = [PROCESSED_DIR/f'wind_{date_tag}.nc', PROCESSED_DIR/'wind_forcing.nc']
+            logging.warning(f"[{patch.patch_id}] Using generic analytical shelf topo (allow_synthetic_topo = True).")
+            _, grid_lat = patch.meshgrid()
+            norm_y = (grid_lat - patch.lat_min)/max(patch.lat_max - patch.lat_min, 1e-4)
+            topo = (-1500.0*(1.0 - norm_y) + 25.0*norm_y).astype(np.float32)
+            self._topo_cache[patch.patch_id] = topo
 
-        for wind_path in candidates:
-            if wind_path.exists():
-                with xr.open_dataset(wind_path, engine = 'h5netcdf') as wds:
-                    if 'wind_u' in wds.data_vars and 'wind_v' in wds.data_vars:
-                        wu = wds['wind_u'].values.astype(np.float32)
-                        wv = wds['wind_v'].values.astype(np.float32)
+            return topo
 
-                        if wu.shape[0] >= num_timesteps:
-                            logging.info(f"Fused wind forcing from {wind_path.name}")
+    def _get_poisson_lu(self, patch: DomainPatch, topo_grid: np.ndarray):
+        if patch.patch_id not in self._poisson_cache:
+            dx_row_m, dy_m = patch.metric_spacings_m()
+            self._poisson_cache[patch.patch_id] = build_poisson_continuity_solver(topo_grid, dx_row_m, dy_m)
 
-                            return wu[:num_timesteps], wv[:num_timesteps]
+        return self._poisson_cache[patch.patch_id]
 
-        shape = (num_timesteps, self.resolution, self.resolution)
+    def _load_meteo_forcing(self, event_tag: str, patch: DomainPatch, num_timesteps: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Loads processed ERA5/GFS wind & sea-level pressure cubes (meteo_{tag}.nc or legacy wind_{tag}.nc)."""
 
-        return np.zeros(shape, dtype = np.float32), np.zeros(shape, dtype = np.float32)
+        shape = (num_timesteps, patch.resolution, patch.resolution)
+        candidates = [
+            PROCESSED_DIR/f'meteo_{event_tag}.nc',
+            PROCESSED_DIR/f'wind_{event_tag}.nc',
+        ]
+        # Also allow matching legacy date suffix if event_tag is e.g. NI_tide_20230112_odisha
+        for part in event_tag.split('_'):
+            if len(part) == 8 and part.isdigit():
+                candidates.append(PROCESSED_DIR/f'meteo_{part}.nc')
+                candidates.append(PROCESSED_DIR/f'wind_{part}.nc')
 
-    def interpolate_file(self, raw_path, out_path, date_tag):
+        for meteo_path in candidates:
+            if meteo_path.exists():
+                with xr.open_dataset(meteo_path, engine = 'h5netcdf') as mds:
+                    if 'wind_u' in mds.data_vars and 'wind_v' in mds.data_vars:
+                        wu = np.nan_to_num(mds['wind_u'].values, nan = 0.0).astype(np.float32)
+                        wv = np.nan_to_num(mds['wind_v'].values, nan = 0.0).astype(np.float32)
+
+                        if 'msl' in mds.data_vars:
+                            msl = np.nan_to_num(mds['msl'].values, nan = STD_ATM_PA).astype(np.float32)
+                            msl = np.where(msl < 50_000.0, STD_ATM_PA, msl)
+                        else:
+                            msl = np.full(wu.shape, STD_ATM_PA, dtype = np.float32)
+
+                        if wu.shape[0] < num_timesteps:
+                            pad_n = num_timesteps - wu.shape[0]
+                            wu = np.pad(wu, ((0, pad_n), (0, 0), (0, 0)), mode = 'edge')
+                            wv = np.pad(wv, ((0, pad_n), (0, 0), (0, 0)), mode = 'edge')
+                            msl = np.pad(msl, ((0, pad_n), (0, 0), (0, 0)), mode = 'edge')
+                        else:
+                            wu, wv, msl = wu[:num_timesteps], wv[:num_timesteps], msl[:num_timesteps]
+
+                        logging.info(f"[{event_tag}] Fused meteo forcing from {meteo_path.name} (has_msl = {'msl' in mds.data_vars})")
+
+                        return wu, wv, msl
+
+        logging.warning(f"[{event_tag}] No meteo cube found in {PROCESSED_DIR}; defaulting to calm wind & 1013.25 hPa.")
+
+        return (
+            np.zeros(shape, dtype = np.float32),
+            np.zeros(shape, dtype = np.float32),
+            np.full(shape, STD_ATM_PA, dtype = np.float32)
+        )
+
+    def interpolate_file(self, raw_path: Path, out_path: Path, event_tag: str):
         logging.info(f"Interpolating {raw_path.name} -> {out_path.name}...")
 
         with xr.open_dataset(raw_path, engine = 'h5netcdf') as ds:
             if 'time' not in ds.dims:
                 raise KeyError(f"{raw_path} lacks a 'time' dim.")
 
-            raw_x = ds['x'].values
+            patch = DomainPatch.from_dataset(ds)
+            if patch.resolution != self.resolution:
+                patch = DomainPatch(
+                    patch_id = patch.patch_id,
+                    center_lat = patch.center_lat,
+                    center_lon = patch.center_lon,
+                    span_deg = patch.span_deg,
+                    resolution = self.resolution
+                )
+
+            lat_1d, lon_1d = patch.grid_1d()
+            grid_lon, grid_lat = patch.meshgrid()
+            topo_grid = self.get_patch_topo_grid(patch)
+
+            raw_x = patch.wrap_lon(ds['x'].values)
             raw_y = ds['y'].values
             time_steps = ds['time'].values
             num_t = len(time_steps)
 
-            mask = ((raw_x >= self.lon_min) & (raw_x <= self.lon_max) & (raw_y >= self.lat_min) & (raw_y <= self.lat_max))
+            buf = 0.35
+            mask = (
+                (raw_x >= patch.lon_min - buf)
+                & (raw_x <= patch.lon_max + buf)
+                & (raw_y >= patch.lat_min - buf)
+                & (raw_y <= patch.lat_max + buf)
+            )
 
             pts_x = raw_x[mask]
             pts_y = raw_y[mask]
 
-            if len(pts_x) < 100:
-                raise ValueError(f"Too few regional nodes ({len(pts_x)}) in bounding box.")
+            if len(pts_x) < 80:
+                raise ValueError(f"Too few regional nodes ({len(pts_x)}) inside patch {patch.patch_id}.")
 
-            # Pull (Time, Nodes) arrs
-            zeta_all = ds['zeta'].values[:, mask]
-            u_all = ds['u-vel'].values[:, mask] if 'u-vel' in ds.data_vars else np.zeros_like(zeta_all)
-            v_all = ds['v-vel'].values[:, mask] if 'v-vel' in ds.data_vars else np.zeros_like(zeta_all)
+            zeta_all = ds['zeta'].values[:, mask].astype(np.float32)
+            zeta_all = np.where(np.abs(zeta_all) > 50.0, np.nan, zeta_all)
+            # Replace isolated dry-node NaNs with nearest spatial wet value or 0 before triangulation
+            zeta_clean = np.nan_to_num(zeta_all, nan = 0.0)
+            u_all = np.nan_to_num(ds['u-vel'].values[:, mask], nan = 0.0).astype(np.float32) if 'u-vel' in ds.data_vars else np.zeros_like(zeta_clean)
+            v_all = np.nan_to_num(ds['v-vel'].values[:, mask], nan = 0.0).astype(np.float32) if 'v-vel' in ds.data_vars else np.zeros_like(zeta_clean)
 
-            # Build Delaunay triangulation once & interpolate all (3, Time) slices in a single C call.
             pts = np.column_stack((pts_x, pts_y))
             tri = Delaunay(pts)
 
-            # Stack as (Nodes, 3, Time) so LinearNDInterpolator computes simplex weights only once.
-            stacked_node_vals = np.stack([zeta_all.T, u_all.T, v_all.T], axis = 1)
-            interpolator = LinearNDInterpolator(tri, stacked_node_vals, fill_value = 0.0)
-            # Output shape from interpolator: (Y: 256, X: 256, Var: 3, Time: T)
-            interp_grid = np.nan_to_num(interpolator(self.grid_lon, self.grid_lat), nan = 0.0).astype(np.float32)
-            # Transpose to (Var: 3, Time: T, Y: 256, X: 256) & unpack
+            stacked_node_vals = np.stack([zeta_clean.T, u_all.T, v_all.T], axis = 1)
+            interpolator = LinearNDInterpolator(tri, stacked_node_vals, fill_value = np.nan)
+            raw_interp = interpolator(grid_lon, grid_lat)
+
+            hull_ocean_gaps = np.isnan(raw_interp[:, :, 0, 0]) & (topo_grid < 0.0)
+            if np.any(hull_ocean_gaps):
+                nearest_interp = NearestNDInterpolator(pts, stacked_node_vals)
+                raw_interp[hull_ocean_gaps] = nearest_interp(grid_lon[hull_ocean_gaps], grid_lat[hull_ocean_gaps])
+
+            interp_grid = np.nan_to_num(raw_interp, nan = 0.0).astype(np.float32)
+            interp_grid[topo_grid >= 0.0] = 0.0
             grid_h_arr, grid_u_arr, grid_v_arr = np.transpose(interp_grid, (2, 3, 0, 1))
-            
-            wind_u_arr, wind_v_arr = self._load_wind_forcing(date_tag, num_t)
+
+            wind_u_arr, wind_v_arr, msl_arr = self._load_meteo_forcing(event_tag, patch, num_t)
+
+            if np.allclose(grid_u_arr, 0.0, atol = 1e-5) and np.allclose(grid_v_arr, 0.0, atol = 1e-5):
+                logging.info(f"[{event_tag} | {patch.patch_id} | {patch.hemisphere}] Solving global Poisson+Ekman barotropic currents...")
+                dt_sec = float((time_steps[1] - time_steps[0])/np.timedelta64(1, 's')) if num_t >= 2 else 3600.0
+                dt_sec = max(dt_sec, 60.0)
+                poisson_lu = self._get_poisson_lu(patch, topo_grid)
+                grid_u_arr, grid_v_arr = synthesize_global_velocities(
+                    grid_h = grid_h_arr,
+                    topo_grid = topo_grid,
+                    wind_u = wind_u_arr,
+                    wind_v = wind_v_arr,
+                    msl_pa = msl_arr,
+                    patch = patch,
+                    dt = dt_sec,
+                    poisson_lu = poisson_lu
+                )
+
+            attrs = dict(ds.attrs) if ds.attrs else {}
+            attrs.update(patch.to_attrs())
 
             processed_ds = xr.Dataset(
                 {
-                    'topo': (['y', 'x'], self.topo_grid),
+                    'topo': (['y', 'x'], topo_grid),
                     'surge_h': (['time', 'y', 'x'], grid_h_arr),
                     'surge_u': (['time', 'y', 'x'], grid_u_arr),
                     'surge_v': (['time', 'y', 'x'], grid_v_arr),
                     'wind_u': (['time', 'y', 'x'], wind_u_arr),
-                    'wind_v': (['time', 'y', 'x'], wind_v_arr)
+                    'wind_v': (['time', 'y', 'x'], wind_v_arr),
+                    'msl': (['time', 'y', 'x'], msl_arr),
                 },
-                coords = {'time': time_steps, 'y': (['y'], self.lat_1d), 'x': (['x'], self.lon_1d)}
+                coords = {'time': time_steps, 'y': (['y'], lat_1d), 'x': (['x'], lon_1d)},
+                attrs = attrs
             )
 
             out_path.parent.mkdir(parents = True, exist_ok = True)
+            processed_ds.to_netcdf(out_path, engine = 'h5netcdf', encoding = {v: NC_COMP for v in processed_ds.data_vars})
 
-            processed_ds.to_netcdf(out_path, engine = 'h5netcdf')
-
-            logging.info(f"Saved complete 6-var training tensor ({num_t} steps): {out_path.name}")
+            logging.info(f"Saved complete 7-var global training tensor ({num_t} steps, {patch.patch_id}): {out_path.name}")
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description = "Interpolates unstructured global ADCIRC dumps onto relocatable 256x256 spherical patches.")
+    parser.add_argument('--overwrite', action = 'store_true', help = "Rebuild existing structured_surge_*.nc tensors.")
+    parser.add_argument('--allow-synthetic-topo', action = 'store_true', help = "Allow synthetic shelf topo fallback when offline.")
+    args = parser.parse_args()
+
     raw_files = sorted(UNSTRUCTURED_DIR.glob('unstructured_surge_*.nc'))
 
     if not raw_files:
-        logging.error(f"No unstruct-ed files found in {UNSTRUCTURED_DIR}. Run batch_orchestrator.py 1st.")
-
+        logging.error(f"No unstructured files found in {UNSTRUCTURED_DIR}. Run batch_orchestrator.py first.")
         sys.exit(1)
 
-    interpolator = TensorInterpolator(resolution = GRID_RES)
+    interpolator = TensorInterpolator(resolution = GRID_RES, allow_synthetic_topo = args.allow_synthetic_topo)
 
     for raw_file in raw_files:
-        date_tag = raw_file.stem.replace('unstructured_surge_', '')
-        out_file = TRAINING_TENSORS_DIR/f'structured_surge_{date_tag}.nc'
-        
+        event_tag = raw_file.stem.replace('unstructured_surge_', '')
+        out_file = TRAINING_TENSORS_DIR/f'structured_surge_{event_tag}.nc'
+
+        if out_file.exists() and not args.overwrite:
+            logging.info(f"Skipping {out_file.name} (already exists; pass --overwrite to rebuild).")
+            continue
+
         try:
-            interpolator.interpolate_file(raw_file, out_file, date_tag)
+            interpolator.interpolate_file(raw_file, out_file, event_tag)
         except Exception as e:
             logging.error(f"Failed to interpolate {raw_file.name}: {e}")

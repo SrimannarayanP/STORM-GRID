@@ -4,3 +4,6 @@
 data_pipeline/data/
 
 venv/
+
+ai_engine/data/
+ai_engine/checkpoints/

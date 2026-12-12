@@ -6,13 +6,15 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
-import concurrent.futures, gc, logging, multiprocessing, s3fs, sys, warnings
+import argparse, concurrent.futures, gc, logging, multiprocessing, s3fs, sys, warnings
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-from config import BLACKLIST_PATH, LAT_MAX, LAT_MIN, LON_MAX, LON_MIN, UNSTRUCTURED_DIR
+from config import BLACKLIST_PATH, NC_COMP, UNSTRUCTURED_DIR
+from ingestion.global_catalog import StormEvent, find_event, get_catalog_events, sync_ibtracs_catalog
+from ingestion.hf_archive import pull_archive
 
 
 warnings.filterwarnings('ignore')
@@ -22,188 +24,263 @@ logging.basicConfig(level = logging.INFO, format = "%(asctime)s - [%(processName
 
 BUCKET_NAME = 'noaa-gestofs-pds'
 
+BBOX_BUFFER_DEG = 0.30 # Pad regional slice so Delaunay triangulation covers all 4 corners of any DomainPatch without edge artifacts.
+MAX_STORMS = 12
+
 S3_CONFIG = {'connect_timeout': 30, 'read_timeout': 300, 'retries': {'max_attempts': 10, 'mode': 'adaptive'}}
+CLIENT_KWARGS = {'region_name': 'us-east-1', 'endpoint_url': 'https://s3.us-east-1.amazonaws.com'}
+
+# Global unstructured ADCIRC model prefixes in s3://noaa-gestofs-pds/ (excludes US-only estofs for global basin coverage)
+GLOBAL_S3_PREFIXES = ('stofs_2d_glo.', 'gestofs.')
 
 
-def discover_available_s3_dates(bucket_name, blacklisted_dates):
-    """Queries the S3 bucket root once in the main process."""
+def discover_available_s3_events(bucket_name: str, candidate_events: list[StormEvent], blacklisted_keys: set[str]) -> list[tuple[StormEvent, str]]:
+    """Probes target global storm date prefixes directly on S3 without root-bucket pagination timeouts."""
 
-    fs = s3fs.S3FileSystem(anon = True, config_kwargs = S3_CONFIG)
+    fs = s3fs.S3FileSystem(anon = True, config_kwargs = S3_CONFIG, client_kwargs = CLIENT_KWARGS)
 
-    logging.info(f"Scanning s3://{bucket_name} for existing date dirs...")
+    logging.info(f"Probing {len(candidate_events)} global storm event(s) in s3://{bucket_name}/...")
 
-    dirs = fs.ls(bucket_name)
+    date_to_s3_dir: dict[str, str | None] = {}
+    discovered: list[tuple[StormEvent, str]] = []
 
-    available_map = {}
+    for ev in candidate_events:
+        if ev.event_id in blacklisted_keys or ev.date_str in blacklisted_keys:
+            continue
 
-    for d in dirs:
-        folder = d.split('/')[-1]
+        if ev.date_str not in date_to_s3_dir:
+            matched_dir = None
 
-        if folder.startswith('gestofs.') or folder.startswith('estofs.'):
-            date_str = folder.split('.')[-1]
+            for prefix in GLOBAL_S3_PREFIXES:
+                candidate_dir = f"{bucket_name}/{prefix}{ev.date_str}"
 
-            if date_str not in blacklisted_dates:
-                available_map[date_str] = d
+                try:
+                    if fs.exists(candidate_dir):
+                        matched_dir = candidate_dir
+                        break
+                except Exception as probe_err:
+                    logging.warning(f"S3 probe warning on {candidate_dir}: {probe_err}")
 
-    return available_map
+            date_to_s3_dir[ev.date_str] = matched_dir
 
-def process_storm_tensor(target_date, s3_dir_path, output_dir):
-    """Streams, masks at the HDF5 index level & saves a regional unstruct-ed temporal tensor."""
+        s3_dir = date_to_s3_dir[ev.date_str]
 
-    output_path = output_dir/f'unstructured_surge_{target_date}.nc'
+        if s3_dir:
+            discovered.append((ev, s3_dir))
 
-    # Checkpoint: Don't re-process a file that already exists. If the process dies, the orchestrator skips to where it left off.
-    if output_path.exists():
+    return discovered
 
-        return 'SKIPPED', target_date, f"Skipped {target_date} (Already exists)"
+
+def _select_cwl_and_vel_files(files: list[str]) -> tuple[str | None, str | None]:
+    """Selects the hourly water-level (cwl) NetCDF & optional companion barotropic velocity (cwl.vel) NetCDF."""
+
+    nc_all = sorted(f for f in files if f.endswith('.nc') and 'max' not in f and 'points' not in f)
+
+    cwl_candidates = [f for f in nc_all if 'fields.cwl' in f and 'vel' not in f]
+    if not cwl_candidates:
+        cwl_candidates = [f for f in nc_all if 'cwl' in f and 'vel' not in f]
+
+    vel_candidates = [f for f in nc_all if 'fields.cwl.vel' in f or ('cwl' in f and 'vel' in f)]
+
+    cwl_file = cwl_candidates[0] if cwl_candidates else None
+    vel_file = vel_candidates[0] if vel_candidates else None
+
+    return cwl_file, vel_file
+
+
+def process_storm_tensor(event: StormEvent, s3_dir_path: str, output_dir: Path) -> tuple[str, str, str]:
+    """Streams, wraps longitudes across +/-180 deg, slices regional ADCIRC nodes over HTTP range requests & saves NetCDF."""
+
+    output_path = output_dir/f'unstructured_surge_{event.event_id}.nc'
+    legacy_path = output_dir/f'unstructured_surge_{event.date_str}.nc'
+
+    if output_path.exists() or (event.patch.patch_id == 'odisha_ind' and legacy_path.exists()):
+
+        return 'SKIPPED', event.event_id, f"Skipped {event.event_id} (Already exists)"
 
     try:
-        # Conn to the AWS Open Data Registry without billing creds
-        fs = s3fs.S3FileSystem(anon = True, default_block_size = 8*1024*1024, config_kwargs = S3_CONFIG)
+        fs = s3fs.S3FileSystem(anon = True, default_block_size = 8*1024*1024, config_kwargs = S3_CONFIG, client_kwargs = CLIENT_KWARGS)
 
         try:
             files = fs.find(s3_dir_path)
         except FileNotFoundError:
 
-            return 'FAILED', target_date, f"Failed {target_date}: Dir not found in S3."
+            return 'FAILED', event.event_id, f"Failed {event.event_id}: Dir not found in S3 ({s3_dir_path})."
         except Exception as e:
 
-            return 'FAILED', target_date, f"Failed {target_date}: AWS Network Timeout/Err - {str(e)}"
+            return 'FAILED', event.event_id, f"Failed {event.event_id}: AWS Network Timeout/Err - {e}"
 
-        nc_files = [f for f in files if f.endswith('.nc') and 'cwl' in f and 'max' not in f] # 'cwl' - Cont. H2O level. It contains the hourly progression of the H2O
-                                                                          # level across the grid. Has the time-series 'zeta' tensor.
+        target_cwl_file, target_vel_file = _select_cwl_and_vel_files(files)
 
-        if not nc_files:
+        if not target_cwl_file:
 
-            return 'FAILED', target_date, f"Failed {target_date}: No time-series (cwl) NetCDF found in {s3_dir_path}."
+            return 'FAILED', event.event_id, f"Failed {event.event_id}: No time-series (cwl) NetCDF found in {s3_dir_path}."
 
-        target_file = sorted(nc_files)[0]
+        patch = event.patch
 
-        logging.info(f"[{target_date}] Streaming HDF5 metadata & regional slice from s3://{target_file}...")
+        logging.info(f"[{event.event_id} | {event.basin} | {patch.hemisphere}] Streaming slice from s3://{target_cwl_file}...")
 
-        with fs.open(target_file, 'rb') as f:
+        with fs.open(target_cwl_file, 'rb') as f:
             with xr.open_dataset(f, engine = 'h5netcdf', drop_variables = ['nvel', 'nope', 'nbou', 'element']) as ds:
                 if 'time' not in ds.dims:
 
-                    return 'FAILED', target_date, f"Failed {target_date}: Dataset lacks time dim."
+                    return 'FAILED', event.event_id, f"Failed {event.event_id}: Dataset lacks time dim."
 
                 if 'zeta' not in ds.data_vars:
 
-                    return 'FAILED', target_date, f"Failed {target_date}: File lacks hourly 'zeta' time-series. Found: {list(ds.data_vars.keys())}"
+                    return 'FAILED', event.event_id, f"Failed {event.event_id}: File lacks hourly 'zeta'. Found: {list(ds.data_vars.keys())}"
 
                 raw_x = ds['x'].values
                 raw_y = ds['y'].values
-                mask = (raw_x >= LON_MIN) & (raw_x <= LON_MAX) & (raw_y >= LAT_MIN) & (raw_y <= LAT_MAX)
+
+                # Antimeridian-safe wrapping around patch.center_lon so patches near +/-180 deg or Western Hemisphere slice cleanly
+                wrapped_x = patch.wrap_lon(raw_x)
+                mask = (
+                    (wrapped_x >= patch.lon_min - BBOX_BUFFER_DEG)
+                    & (wrapped_x <= patch.lon_max + BBOX_BUFFER_DEG)
+                    & (raw_y >= patch.lat_min - BBOX_BUFFER_DEG)
+                    & (raw_y <= patch.lat_max + BBOX_BUFFER_DEG)
+                )
                 node_indices = np.flatnonzero(mask)
 
-                if len(node_indices) < 100:
+                if len(node_indices) < 80:
 
-                    return 'FAILED', target_date, f"Failed {target_date}: Insufficient regional nodes ({len(node_indices)} found)"
+                    return 'FAILED', event.event_id, f"Failed {event.event_id}: Insufficient regional ocean nodes ({len(node_indices)} found)"
 
-                pts_x = raw_x[node_indices]
-                pts_y = raw_y[node_indices]
+                pts_x = wrapped_x[node_indices].astype(np.float64)
+                pts_y = raw_y[node_indices].astype(np.float64)
 
-                del raw_x, raw_y, mask
+                del raw_x, raw_y, wrapped_x, mask
 
                 node_dim = ds['x'].dims[0]
-                # Extract time series seqs instead of a static max
                 time_series = ds['time'].values
-                # Slice only the regional node indices over S3-B range reqs
-                masked_zeta = ds['zeta'].isel({node_dim: node_indices}).values
+                masked_zeta = ds['zeta'].isel({node_dim: node_indices}).values.astype(np.float32)
+                # Filter unmasked dry-node sentinel values (e.g. -99999m)
+                masked_zeta = np.where(np.abs(masked_zeta) > 50.0, np.nan, masked_zeta)
 
-                if 'u-vel' in ds.data_vars:
-                    masked_u = ds['u-vel'].isel({node_dim: node_indices}).values
+                has_inline_vel = ('u-vel' in ds.data_vars) and ('v-vel' in ds.data_vars)
+                if has_inline_vel:
+                    masked_u = ds['u-vel'].isel({node_dim: node_indices}).values.astype(np.float32)
+                    masked_v = ds['v-vel'].isel({node_dim: node_indices}).values.astype(np.float32)
                 else:
-                    masked_u = np.zeros_like(masked_zeta)
+                    masked_u = np.zeros_like(masked_zeta, dtype = np.float32)
+                    masked_v = np.zeros_like(masked_zeta, dtype = np.float32)
 
-                if 'v-vel' in ds.data_vars:
-                    masked_v = ds['v-vel'].isel({node_dim: node_indices}).values
-                else:
-                    masked_v = np.zeros_like(masked_zeta)
+        # Pull true ADCIRC depth-averaged velocities from companion fields.cwl.vel.nc when published alongside fields.cwl.nc
+        if (not has_inline_vel) and target_vel_file:
+            try:
+                with fs.open(target_vel_file, 'rb') as vf:
+                    with xr.open_dataset(vf, engine = 'h5netcdf', drop_variables = ['nvel', 'nope', 'nbou', 'element']) as vds:
+                        if 'u-vel' in vds.data_vars and 'v-vel' in vds.data_vars:
+                            v_node_dim = vds['u-vel'].dims[-1]
+                            u_raw = vds['u-vel'].isel({v_node_dim: node_indices}).values.astype(np.float32)
+                            v_raw = vds['v-vel'].isel({v_node_dim: node_indices}).values.astype(np.float32)
+                            t_min = min(masked_zeta.shape[0], u_raw.shape[0])
+                            masked_u[:t_min] = np.where(np.abs(u_raw[:t_min]) > 25.0, 0.0, np.nan_to_num(u_raw[:t_min], nan = 0.0))
+                            masked_v[:t_min] = np.where(np.abs(v_raw[:t_min]) > 25.0, 0.0, np.nan_to_num(v_raw[:t_min], nan = 0.0))
+            except Exception as vel_err:
+                logging.info(f"[{event.event_id}] Companion vel slice unavailable ({vel_err}); mesh_interpolator will solve Poisson+Ekman currents.")
 
-                processed_ds = xr.Dataset(
-                    {
-                        'zeta': (['time', 'node'], masked_zeta),
-                        'u-vel': (['time', 'node'], masked_u),
-                        'v-vel': (['time', 'node'], masked_v),
-                        'x': (['node'], pts_x),
-                        'y': (['node'], pts_y),
-                    },
-                    coords = {'time': time_series}
-                )
+        masked_u = np.where(np.abs(masked_u) > 25.0, 0.0, np.nan_to_num(masked_u, nan = 0.0))
+        masked_v = np.where(np.abs(masked_v) > 25.0, 0.0, np.nan_to_num(masked_v, nan = 0.0))
 
-                processed_ds.to_netcdf(output_path, engine = 'h5netcdf')
+        processed_ds = xr.Dataset(
+            {
+                'zeta': (['time', 'node'], masked_zeta),
+                'u-vel': (['time', 'node'], masked_u),
+                'v-vel': (['time', 'node'], masked_v),
+                'x': (['node'], pts_x),
+                'y': (['node'], pts_y),
+            },
+            coords = {'time': time_series},
+            attrs = event.to_metadata()
+        )
+
+        processed_ds.to_netcdf(output_path, engine = 'h5netcdf', encoding = {v: NC_COMP for v in processed_ds.data_vars})
 
         gc.collect()
 
-        return 'SUCCESS', target_date, f"Success {target_date} ({len(node_indices)} regional nodes)"
+        return 'SUCCESS', event.event_id, f"Success {event.event_id} [{event.basin}/{patch.hemisphere}] ({len(node_indices)} regional nodes)"
     except Exception as e:
-        
-        return 'FAILED', target_date, f"Failed {target_date}: {str(e)}"
-    
+
+        return 'FAILED', event.event_id, f"Failed {event.event_id}: {e}"
+
+
+def parse_cli_args():
+    parser = argparse.ArgumentParser(description = "Streams global multi-basin cyclone surge tensors from NOAA STOFS-2D-Global S3.")
+    parser.add_argument('max_storms', nargs = '?', type = int, default = MAX_STORMS, help = "Max global storm events to extract in this batch.")
+    parser.add_argument('--basins', nargs = '+', default = None, help = "Optional WMO basin filter(s): NA EP WP NI SI SP.")
+    parser.add_argument('--event', type = str, default = None, help = "Extract a single specific storm name or event_id.")
+    parser.add_argument('--sync-ibtracs', action = 'store_true', help = "Refresh storm list from NOAA IBTrACS before S3 discovery.")
+    parser.add_argument('--workers', type = int, default = 2, help = "Parallel S3 worker processes.")
+
+    return parser.parse_args()
+
 
 if __name__ == '__main__':
     multiprocessing.set_start_method('spawn', force = True)
 
-    output_dir = UNSTRUCTURED_DIR
-    blacklist_path = BLACKLIST_PATH
+    args = parse_cli_args()
 
-    if blacklist_path.exists():
-        with open(blacklist_path, 'r') as f:
-            blacklisted_dates = set(f.read().splitlines())
+    pull_archive()
+
+    if args.sync_ibtracs:
+        sync_ibtracs_catalog()
+
+    if args.event:
+        matched = find_event(args.event)
+        if not matched:
+            logging.error(f"No event matching '{args.event}' found in global catalog.")
+            raise SystemExit(1)
+
+        candidates = [matched]
     else:
-        blacklisted_dates = set()
+        candidates = get_catalog_events(basins = args.basins, include_baselines = True, max_events = args.max_storms)
 
-    available_s3_dates = discover_available_s3_dates(BUCKET_NAME, blacklisted_dates)
+    if BLACKLIST_PATH.exists():
+        blacklisted_keys = {line.strip() for line in BLACKLIST_PATH.read_text().splitlines() if line.strip()}
+    else:
+        blacklisted_keys = set()
 
-    logging.info(f"Valid S3 dates discovered {len(available_s3_dates)} | Blacklisted: {len(blacklisted_dates)}")
+    target_items = discover_available_s3_events(BUCKET_NAME, candidates, blacklisted_keys)
 
-    if not available_s3_dates:
-        logging.warning("No matching un-blacklisted dates found in S3 bucket. Exiting.")
+    logging.info(f"Valid S3 global events discovered: {len(target_items)} | Blacklisted entries: {len(blacklisted_keys)}")
 
+    if not target_items:
+        logging.warning("No matching un-blacklisted S3 storm prefixes discovered. Exiting.")
         raise SystemExit(0)
 
-    target_items = list(sorted(available_s3_dates.items(), reverse = True))[:1]
-
-    logging.info(f"Init-ing headless multi-core orchestration for {len(target_items)} tensor(s)...")
+    logging.info(f"Initiating multi-basin extraction for {len(target_items)} global storm tensor(s)...")
 
     success_count = fail_count = 0
+    new_fails: list[str] = []
 
-    new_fails = []
-
-    # max_workers = 4 leaves cores open for the OS while saturating the transoceanic network link.
-    with concurrent.futures.ProcessPoolExecutor(max_workers = 2, max_tasks_per_child = 5) as executor:
-        # Submit all 5000 tasks to the queue.
-        futures = {executor.submit(process_storm_tensor, date, s3_path, output_dir): date for date, s3_path in target_items}
+    with concurrent.futures.ProcessPoolExecutor(max_workers = args.workers, max_tasks_per_child = 5) as executor:
+        futures = {executor.submit(process_storm_tensor, ev, s3_path, UNSTRUCTURED_DIR): ev for ev, s3_path in target_items}
 
         for future in concurrent.futures.as_completed(futures):
-            date = futures[future]
+            ev = futures[future]
 
             try:
-                status, _, msg = future.result()
+                status, eid, msg = future.result()
 
                 if status in ('SUCCESS', 'SKIPPED'):
                     logging.info(msg)
-
                     success_count += 1
                 else:
                     logging.warning(msg)
-                    
                     fail_count += 1
-
-                    new_fails.append(date)
+                    new_fails.append(eid)
             except Exception as e:
-                logging.error(f"Worker crashed on {date}: {e}")
-
+                logging.error(f"Worker crashed on {ev.event_id}: {e}")
                 fail_count += 1
-
-                new_fails.append(date)
+                new_fails.append(ev.event_id)
 
     if new_fails:
-        with open(blacklist_path, 'a') as f:
-            for fd in new_fails:
-                f.write(f'{fd}\n')
+        with open(BLACKLIST_PATH, 'a') as f:
+            for fid in new_fails:
+                f.write(f'{fid}\n')
 
-        logging.info(f"Appended {len(new_fails)} failed dates to blacklist.")
+        logging.info(f"Appended {len(new_fails)} failed event_id(s) to {BLACKLIST_PATH.name}.")
 
-    logging.info(f"Batch extraction complete. Success: {success_count} | Failed: {fail_count}")
+    logging.info(f"Global batch extraction complete. Success: {success_count} | Failed: {fail_count}")

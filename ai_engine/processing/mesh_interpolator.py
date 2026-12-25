@@ -155,13 +155,9 @@ def synthesize_global_velocities(
         poisson_lu = build_poisson_continuity_solver(topo_grid, dx_row_m, dy_m)
 
     # Smooth Delaunay facet transitions slightly prior to time/space differentiation
-    sigma_t = 1.0 if num_t >= 4 else 0.0
-    h_smooth = gaussian_filter(grid_h.astype(np.float32), sigma = (sigma_t, 1.5, 1.5))
-
-    if num_t >= 2:
-        dzeta_dt = np.gradient(h_smooth, dt, axis = 0)
-    else:
-        dzeta_dt = np.zeros_like(h_smooth)
+    # Never use elevations after the forecast origin to infer its initial currents.
+    h_smooth = gaussian_filter(grid_h.astype(np.float32), sigma=(0, 1.5, 1.5))
+    dzeta_dt = np.diff(h_smooth, axis=0, prepend=h_smooth[:1]) / dt
 
     dzeta_dy = np.gradient(h_smooth, dy_m, axis = 1)
     # Row-wise spherical zonal derivative (1 / dx(lat)) * d/di_x
@@ -222,6 +218,13 @@ def synthesize_global_velocities(
     return u_syn.astype(np.float32), v_syn.astype(np.float32)
 
 
+def check_hourly(times):
+    times = np.asarray(times)
+    if (not np.issubdtype(times.dtype, np.datetime64) or not len(times)
+            or np.isnat(times).any() or not np.all(np.diff(times) == np.timedelta64(1, 'h'))):
+        raise ValueError('Expected unique increasing hourly timestamps')
+
+
 class TensorInterpolator:
 
     """
@@ -232,8 +235,9 @@ class TensorInterpolator:
     def __init__(self, resolution: int = GRID_RES, allow_synthetic_topo: bool = False):
         self.resolution = resolution
         self.allow_synthetic_topo = allow_synthetic_topo
-        self._topo_cache: dict[str, np.ndarray] = {}
-        self._poisson_cache: dict[str, object] = {}
+        self._topo_cache: dict[DomainPatch, np.ndarray] = {}
+        self._synthetic_patches = set()
+        self._poisson_cache: dict[DomainPatch, object] = {}
 
     def _sample_geotiff_to_patch(self, tif_path: Path, patch: DomainPatch) -> np.ndarray:
         lat_1d, lon_1d = patch.grid_1d()
@@ -252,9 +256,9 @@ class TensorInterpolator:
     def get_patch_topo_grid(self, patch: DomainPatch) -> np.ndarray:
         """Loads & caches the unified 256x256 topo-bathymetry grid for any global DomainPatch."""
 
-        if patch.patch_id in self._topo_cache:
+        if patch in self._topo_cache:
 
-            return self._topo_cache[patch.patch_id]
+            return self._topo_cache[patch]
 
         lat_1d, lon_1d = patch.grid_1d()
 
@@ -263,13 +267,17 @@ class TensorInterpolator:
             if nc_candidate.exists():
                 logging.info(f"[{patch.patch_id}] Loading cached global topo mesh from {nc_candidate.name}...")
                 with xr.open_dataset(nc_candidate, engine = 'h5netcdf') as tds:
-                    da = tds['topo']
-                    if da.shape == (patch.resolution, patch.resolution):
-                        topo = np.nan_to_num(da.values, nan = 0.0).astype(np.float32)
-                    else:
-                        topo = np.nan_to_num(da.interp(x = lon_1d, y = lat_1d, method = 'linear').values, nan = 0.0).astype(np.float32)
+                    da = tds['topo'].transpose('y','x')
+                    da = da.assign_coords(x=patch.wrap_lon(da.x.values)).sortby('x').sortby('y')
+                    if not (np.array_equal(da.x.values, lon_1d) and np.array_equal(da.y.values, lat_1d)):
+                        da = da.interp(x=lon_1d, y=lat_1d, method='linear')
+                    if not np.isfinite(da.values).all():
+                        raise ValueError('Incomplete topography coverage')
+                    topo = da.values.astype(np.float32)
+                    if tds.attrs.get('topo_is_synthetic'):
+                        self._synthetic_patches.add(patch)
 
-                self._topo_cache[patch.patch_id] = topo
+                self._topo_cache[patch] = topo
 
                 return topo
 
@@ -294,14 +302,14 @@ class TensorInterpolator:
                 topo[valid_land] = land[valid_land]
 
             topo = topo.astype(np.float32)
-            self._topo_cache[patch.patch_id] = topo
+            self._topo_cache[patch] = topo
 
             return topo
 
         premerged_tif = PROCESSED_DIR/f'{patch.patch_id}_unified_mesh.tif'
         if premerged_tif.exists():
             topo = np.nan_to_num(self._sample_geotiff_to_patch(premerged_tif, patch), nan = 0.0).astype(np.float32)
-            self._topo_cache[patch.patch_id] = topo
+            self._topo_cache[patch] = topo
 
             return topo
 
@@ -312,7 +320,7 @@ class TensorInterpolator:
             with xr.open_dataset(nc_built, engine = 'h5netcdf') as tds:
                 topo = np.nan_to_num(tds['topo'].values, nan = 0.0).astype(np.float32)
 
-            self._topo_cache[patch.patch_id] = topo
+            self._topo_cache[patch] = topo
 
             return topo
         except Exception as fetch_err:
@@ -323,29 +331,35 @@ class TensorInterpolator:
                 )
 
             logging.warning(f"[{patch.patch_id}] Using generic analytical shelf topo (allow_synthetic_topo = True).")
+            self._synthetic_patches.add(patch)
             _, grid_lat = patch.meshgrid()
             norm_y = (grid_lat - patch.lat_min)/max(patch.lat_max - patch.lat_min, 1e-4)
             topo = (-1500.0*(1.0 - norm_y) + 25.0*norm_y).astype(np.float32)
-            self._topo_cache[patch.patch_id] = topo
+            self._topo_cache[patch] = topo
 
             return topo
 
     def _get_poisson_lu(self, patch: DomainPatch, topo_grid: np.ndarray):
-        if patch.patch_id not in self._poisson_cache:
+        if patch not in self._poisson_cache:
             dx_row_m, dy_m = patch.metric_spacings_m()
-            self._poisson_cache[patch.patch_id] = build_poisson_continuity_solver(topo_grid, dx_row_m, dy_m)
+            self._poisson_cache[patch] = build_poisson_continuity_solver(topo_grid, dx_row_m, dy_m)
 
-        return self._poisson_cache[patch.patch_id]
+        return self._poisson_cache[patch]
 
-    def _load_meteo_forcing(self, event_tag: str, patch: DomainPatch, num_timesteps: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Loads processed ERA5/GFS wind & sea-level pressure cubes (meteo_{tag}.nc or legacy wind_{tag}.nc)."""
+    def _load_meteo_forcing_with_provenance(
+        self, event_tag: str, patch: DomainPatch, num_timesteps: int, target_times=None
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+        """
+            Loads processed ERA5/GFS wind & sea-level pressure cubes (meteo_{tag}.nc or legacy wind_{tag}.nc),
+            aligning coordinates onto patch.grid_1d() via bilinear interpolation whenever coordinates differ by >1e-4 deg.
+        """
 
         shape = (num_timesteps, patch.resolution, patch.resolution)
+        lat_1d, lon_1d = patch.grid_1d()
         candidates = [
             PROCESSED_DIR/f'meteo_{event_tag}.nc',
             PROCESSED_DIR/f'wind_{event_tag}.nc',
         ]
-        # Also allow matching legacy date suffix if event_tag is e.g. NI_tide_20230112_odisha
         for part in event_tag.split('_'):
             if len(part) == 8 and part.isdigit():
                 candidates.append(PROCESSED_DIR/f'meteo_{part}.nc')
@@ -354,35 +368,109 @@ class TensorInterpolator:
         for meteo_path in candidates:
             if meteo_path.exists():
                 with xr.open_dataset(meteo_path, engine = 'h5netcdf') as mds:
-                    if 'wind_u' in mds.data_vars and 'wind_v' in mds.data_vars:
-                        wu = np.nan_to_num(mds['wind_u'].values, nan = 0.0).astype(np.float32)
-                        wv = np.nan_to_num(mds['wind_v'].values, nan = 0.0).astype(np.float32)
+                    if not {'wind_u', 'wind_v'} <= set(mds.data_vars):
+                        raise ValueError(f'{meteo_path}: missing wind component')
+                    has_msl = 'msl' in mds.data_vars
+                    ds_sub = mds[['wind_u', 'wind_v', 'msl']] if has_msl else mds[['wind_u', 'wind_v']]
 
-                        if 'msl' in mds.data_vars:
-                            msl = np.nan_to_num(mds['msl'].values, nan = STD_ATM_PA).astype(np.float32)
-                            msl = np.where(msl < 50_000.0, STD_ATM_PA, msl)
-                        else:
-                            msl = np.full(wu.shape, STD_ATM_PA, dtype = np.float32)
+                    x_coord = next((c for c in ('x', 'lon', 'longitude') if c in ds_sub.coords), None)
+                    y_coord = next((c for c in ('y', 'lat', 'latitude') if c in ds_sub.coords), None)
+                    was_regridded = False
+                    max_dx_deg = 0.0
+                    max_dy_deg = 0.0
 
-                        if wu.shape[0] < num_timesteps:
-                            pad_n = num_timesteps - wu.shape[0]
-                            wu = np.pad(wu, ((0, pad_n), (0, 0), (0, 0)), mode = 'edge')
-                            wv = np.pad(wv, ((0, pad_n), (0, 0), (0, 0)), mode = 'edge')
-                            msl = np.pad(msl, ((0, pad_n), (0, 0), (0, 0)), mode = 'edge')
-                        else:
-                            wu, wv, msl = wu[:num_timesteps], wv[:num_timesteps], msl[:num_timesteps]
+                    if not x_coord or not y_coord or 'time' not in ds_sub.coords:
+                        raise ValueError(f'{meteo_path}: missing spatial or time coordinates')
+                    times = ds_sub.time.values
+                    check_hourly(times)
+                    if target_times is not None:
+                        check_hourly(target_times)
+                        if len(target_times) != num_timesteps or not np.isin(target_times, times).all():
+                            raise ValueError('Missing exact forcing timestamps')
+                        ds_sub = ds_sub.sel(time=target_times)
+                    elif len(times) != num_timesteps:
+                        raise ValueError('Forcing length mismatch, supply target_times')
+                    sx = patch.wrap_lon(ds_sub[x_coord].values)
+                    sy = ds_sub[y_coord].values.astype(np.float64)
+                    for axis in (sx, sy):
+                        if (axis.ndim != 1 or len(axis) < 2 or not np.isfinite(axis).all()
+                                or not (np.all(np.diff(axis) > 0) or np.all(np.diff(axis) < 0))):
+                            raise ValueError('Expected monotonic rectilinear lon/lat')
+                    ds_sub = ds_sub.assign_coords({x_coord: sx}).sortby(x_coord).sortby(y_coord)
+                    ds_sub = ds_sub.transpose('time', y_coord, x_coord)
+                    if len(sx) == len(lon_1d) and len(sy) == len(lat_1d):
+                        max_dx_deg = float(np.max(np.abs(np.sort(sx) - lon_1d)))
+                        max_dy_deg = float(np.max(np.abs(np.sort(sy) - lat_1d)))
+                        was_regridded = max(max_dx_deg, max_dy_deg) > 1e-4
+                    else:
+                        was_regridded = True
+                    for var in ds_sub.data_vars:
+                        if not np.isfinite(ds_sub[var].values).all():
+                            raise ValueError(f'Nonfinite forcing in {var}')
+                    if was_regridded:
+                        ds_sub = ds_sub.interp({x_coord: lon_1d, y_coord: lat_1d}, method='linear')
+                    if any(not np.isfinite(ds_sub[v].values).all() for v in ds_sub.data_vars):
+                        raise ValueError('Target grid outside forcing coverage')
+                    units = {v: ds_sub[v].attrs.get('units', '').lower().replace(' ', '') for v in ds_sub.data_vars}
+                    for var in ('wind_u', 'wind_v'):
+                        if units[var] not in ('', 'm/s', 'ms-1', 'ms**-1', 'ms^-1'):
+                            raise ValueError(f'Unsupported wind units for {var}')
+                    wu = ds_sub['wind_u'].values.astype(np.float32)
+                    wv = ds_sub['wind_v'].values.astype(np.float32)
+                    if has_msl:
+                        msl = ds_sub['msl'].values.astype(np.float32)
+                        if units['msl'] in ('hpa', 'mbar', 'mb'):
+                            msl *= 100
+                        elif units['msl'] not in ('', 'pa'):
+                            raise ValueError('Unsupported pressure units')
+                        if np.any((msl < 50000) | (msl > 120000)):
+                            raise ValueError('Invalid sea level pressure in Pa')
+                        msl_is_fallback = bool(np.allclose(msl, STD_ATM_PA, atol=1e-2, rtol=0))
+                    else:
+                        msl = np.full(wu.shape, STD_ATM_PA, dtype=np.float32)
+                        msl_is_fallback = True
 
-                        logging.info(f"[{event_tag}] Fused meteo forcing from {meteo_path.name} (has_msl = {'msl' in mds.data_vars})")
+                    logging.info(
+                        f"[{event_tag}] Fused meteo forcing from {meteo_path.name} "
+                        f"(has_msl = {has_msl}, regridded = {was_regridded}, dx = {max_dx_deg:.5f}, dy = {max_dy_deg:.5f})"
+                    )
 
-                        return wu, wv, msl
+                    return wu, wv, msl, {
+                        'meteo_source_file': meteo_path.name,
+                        'weather_source': str(mds.attrs.get('weather_source', 'unknown')),
+                        'weather_cycle_utc': str(mds.attrs.get('weather_cycle_utc', 'unknown')),
+                        'forcing_units_declared': int(all(units.values())),
+                        'has_measured_msl': has_msl and (not msl_is_fallback),
+                        'msl_is_fallback_constant': msl_is_fallback,
+                        'meteo_was_regridded': was_regridded,
+                        'source_max_dx_deg': round(max_dx_deg, 5),
+                        'source_max_dy_deg': round(max_dy_deg, 5),
+                        'wind_is_zero_fallback': False,
+                    }
 
         logging.warning(f"[{event_tag}] No meteo cube found in {PROCESSED_DIR}; defaulting to calm wind & 1013.25 hPa.")
 
         return (
             np.zeros(shape, dtype = np.float32),
             np.zeros(shape, dtype = np.float32),
-            np.full(shape, STD_ATM_PA, dtype = np.float32)
+            np.full(shape, STD_ATM_PA, dtype = np.float32),
+            {
+                'meteo_source_file': 'none',
+                'has_measured_msl': False,
+                'msl_is_fallback_constant': True,
+                'meteo_was_regridded': False,
+                'source_max_dx_deg': 0.0,
+                'source_max_dy_deg': 0.0,
+                'wind_is_zero_fallback': True,
+            },
         )
+
+    def _load_meteo_forcing(self, event_tag: str, patch: DomainPatch, num_timesteps: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Backward-compatible 3-tuple wrapper around _load_meteo_forcing_with_provenance."""
+
+        wu, wv, msl, _ = self._load_meteo_forcing_with_provenance(event_tag, patch, num_timesteps)
+
+        return wu, wv, msl
 
     def interpolate_file(self, raw_path: Path, out_path: Path, event_tag: str):
         logging.info(f"Interpolating {raw_path.name} -> {out_path.name}...")
@@ -405,9 +493,22 @@ class TensorInterpolator:
             grid_lon, grid_lat = patch.meshgrid()
             topo_grid = self.get_patch_topo_grid(patch)
 
+            # Legacy regional cubes lack unit attributes. Never silently relabel
+            # a declared incompatible field or interpret a transposed node axis.
+            expected = {'x': 'degrees_east', 'y': 'degrees_north', 'zeta': 'm',
+                        'zeta_htp': 'm', 'zeta_swl': 'm', 'u-vel': 'm s-1', 'v-vel': 'm s-1'}
+            for name, unit in expected.items():
+                if name not in ds:
+                    continue
+                dims = ('node',) if name in ('x', 'y') else ('time', 'node')
+                if ds[name].dims != dims or ds[name].attrs.get('units', unit) != unit:
+                    raise ValueError(f'Unexpected dimensions or units for {name}')
+            if not np.isfinite(ds.x.values).all() or not np.isfinite(ds.y.values).all():
+                raise ValueError('Missing ADCIRC coordinates')
             raw_x = patch.wrap_lon(ds['x'].values)
             raw_y = ds['y'].values
             time_steps = ds['time'].values
+            check_hourly(time_steps)
             num_t = len(time_steps)
 
             buf = 0.35
@@ -418,23 +519,42 @@ class TensorInterpolator:
                 & (raw_y <= patch.lat_max + buf)
             )
 
-            pts_x = raw_x[mask]
-            pts_y = raw_y[mask]
+            zeta_raw = ds['zeta'].values[:, mask].astype(np.float32)
+            zeta_raw = np.where(np.abs(zeta_raw) > 50.0, np.nan, zeta_raw)
+            pts_x, pts_y = raw_x[mask], raw_y[mask]
+            # Do not use future availability to select mesh nodes or silently fit zero elevations.
+            if not np.isfinite(zeta_raw).all():
+                raise ValueError('Missing/dry ADCIRC elevations require a time-specific wet mesh')
+            zeta_all = zeta_raw
+
+            def node_field(name, limit):
+                arr = ds[name].values[:, mask].astype(np.float32)
+                if not np.isfinite(arr).all() or np.any(np.abs(arr) > limit):
+                    raise ValueError(f'Invalid or incomplete ADCIRC field {name}')
+                return arr
+
+            if ('u-vel' in ds) != ('v-vel' in ds):
+                raise ValueError('Incomplete velocity pair')
+            u_all = node_field('u-vel', 25) if 'u-vel' in ds else np.zeros_like(zeta_all)
+            v_all = node_field('v-vel', 25) if 'v-vel' in ds else np.zeros_like(zeta_all)
+            htp_all = node_field('zeta_htp', 50) if 'zeta_htp' in ds else None
+            swl_all = node_field('zeta_swl', 50) if 'zeta_swl' in ds else None
 
             if len(pts_x) < 80:
                 raise ValueError(f"Too few regional nodes ({len(pts_x)}) inside patch {patch.patch_id}.")
 
-            zeta_all = ds['zeta'].values[:, mask].astype(np.float32)
-            zeta_all = np.where(np.abs(zeta_all) > 50.0, np.nan, zeta_all)
-            # Replace isolated dry-node NaNs with nearest spatial wet value or 0 before triangulation
             zeta_clean = np.nan_to_num(zeta_all, nan = 0.0)
-            u_all = np.nan_to_num(ds['u-vel'].values[:, mask], nan = 0.0).astype(np.float32) if 'u-vel' in ds.data_vars else np.zeros_like(zeta_clean)
-            v_all = np.nan_to_num(ds['v-vel'].values[:, mask], nan = 0.0).astype(np.float32) if 'v-vel' in ds.data_vars else np.zeros_like(zeta_clean)
 
             pts = np.column_stack((pts_x, pts_y))
             tri = Delaunay(pts)
 
-            stacked_node_vals = np.stack([zeta_clean.T, u_all.T, v_all.T], axis = 1)
+            node_channels = [zeta_clean.T, u_all.T, v_all.T]
+            if htp_all is not None:
+                node_channels.append(htp_all.T)
+            if swl_all is not None:
+                node_channels.append(swl_all.T)
+
+            stacked_node_vals = np.stack(node_channels, axis = 1)
             interpolator = LinearNDInterpolator(tri, stacked_node_vals, fill_value = np.nan)
             raw_interp = interpolator(grid_lon, grid_lat)
 
@@ -445,11 +565,21 @@ class TensorInterpolator:
 
             interp_grid = np.nan_to_num(raw_interp, nan = 0.0).astype(np.float32)
             interp_grid[topo_grid >= 0.0] = 0.0
-            grid_h_arr, grid_u_arr, grid_v_arr = np.transpose(interp_grid, (2, 3, 0, 1))
+            unpacked = np.transpose(interp_grid, (2, 3, 0, 1))
+            grid_h_arr, grid_u_arr, grid_v_arr = unpacked[0], unpacked[1], unpacked[2]
+            grid_h_arr = np.where(topo_grid[None, :, :] < 0.0, np.maximum(grid_h_arr, topo_grid[None, :, :]), 0.0).astype(np.float32)
 
-            wind_u_arr, wind_v_arr, msl_arr = self._load_meteo_forcing(event_tag, patch, num_t)
+            idx_extra = 3
+            grid_htp_arr = unpacked[idx_extra] if htp_all is not None else None
+            if htp_all is not None:
+                idx_extra += 1
+            grid_swl_arr = unpacked[idx_extra] if swl_all is not None else None
 
+            wind_u_arr, wind_v_arr, msl_arr, meteo_meta = self._load_meteo_forcing_with_provenance(event_tag, patch, num_t, target_times=time_steps)
+
+            velocity_is_synthetic = False
             if np.allclose(grid_u_arr, 0.0, atol = 1e-5) and np.allclose(grid_v_arr, 0.0, atol = 1e-5):
+                velocity_is_synthetic = True
                 logging.info(f"[{event_tag} | {patch.patch_id} | {patch.hemisphere}] Solving global Poisson+Ekman barotropic currents...")
                 dt_sec = float((time_steps[1] - time_steps[0])/np.timedelta64(1, 's')) if num_t >= 2 else 3600.0
                 dt_sec = max(dt_sec, 60.0)
@@ -467,25 +597,50 @@ class TensorInterpolator:
 
             attrs = dict(ds.attrs) if ds.attrs else {}
             attrs.update(patch.to_attrs())
+            attrs.update({
+                'elevation_datum': ds.attrs.get('elevation_datum', 'unknown'),
+                'nearest_ocean_cells': int(hull_ocean_gaps.sum()),
+                'wind_is_zero_fallback': int(meteo_meta['wind_is_zero_fallback']),
+                'weather_source': meteo_meta.get('weather_source', 'unknown'),
+                'weather_cycle_utc': meteo_meta.get('weather_cycle_utc', 'unknown'),
+                'forcing_units_declared': meteo_meta.get('forcing_units_declared', 0),
+                'velocity_method': 'synthetic_backward_difference' if velocity_is_synthetic else 'source',
+                'topo_is_synthetic': int(patch in self._synthetic_patches),
+                'velocity_is_synthetic_fallback': int(velocity_is_synthetic),
+                'msl_is_fallback_constant': int(meteo_meta['msl_is_fallback_constant']),
+                'meteo_was_regridded': int(meteo_meta['meteo_was_regridded']),
+                'meteo_source_file': str(meteo_meta['meteo_source_file']),
+            })
+
+            data_vars = {
+                'topo': (['y', 'x'], topo_grid),
+                'surge_h': (['time', 'y', 'x'], grid_h_arr),
+                'surge_u': (['time', 'y', 'x'], grid_u_arr),
+                'surge_v': (['time', 'y', 'x'], grid_v_arr),
+                'wind_u': (['time', 'y', 'x'], wind_u_arr),
+                'wind_v': (['time', 'y', 'x'], wind_v_arr),
+                'msl': (['time', 'y', 'x'], msl_arr),
+            }
+            if grid_htp_arr is not None:
+                data_vars['tide_htp'] = (['time', 'y', 'x'], grid_htp_arr)
+            if grid_swl_arr is not None:
+                data_vars['surge_residual_h'] = (['time', 'y', 'x'], grid_swl_arr)
 
             processed_ds = xr.Dataset(
-                {
-                    'topo': (['y', 'x'], topo_grid),
-                    'surge_h': (['time', 'y', 'x'], grid_h_arr),
-                    'surge_u': (['time', 'y', 'x'], grid_u_arr),
-                    'surge_v': (['time', 'y', 'x'], grid_v_arr),
-                    'wind_u': (['time', 'y', 'x'], wind_u_arr),
-                    'wind_v': (['time', 'y', 'x'], wind_v_arr),
-                    'msl': (['time', 'y', 'x'], msl_arr),
-                },
+                data_vars,
                 coords = {'time': time_steps, 'y': (['y'], lat_1d), 'x': (['x'], lon_1d)},
                 attrs = attrs
             )
 
+            for name in processed_ds.data_vars:
+                processed_ds[name].attrs['units'] = ('Pa' if name == 'msl' else
+                    'm s-1' if name in ('wind_u', 'wind_v', 'surge_u', 'surge_v') else 'm')
+            processed_ds.x.attrs['units'] = 'degrees_east'
+            processed_ds.y.attrs['units'] = 'degrees_north'
             out_path.parent.mkdir(parents = True, exist_ok = True)
             processed_ds.to_netcdf(out_path, engine = 'h5netcdf', encoding = {v: NC_COMP for v in processed_ds.data_vars})
 
-            logging.info(f"Saved complete 7-var global training tensor ({num_t} steps, {patch.patch_id}): {out_path.name}")
+            logging.info(f"Saved complete global training tensor ({num_t} steps, {patch.patch_id}): {out_path.name}")
 
 
 if __name__ == '__main__':

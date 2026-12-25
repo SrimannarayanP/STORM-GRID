@@ -9,35 +9,38 @@ import numpy as np
 import os, re
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent # __file__ is the path to config.py itself. .resolve() converts any relative path to absolute path & .parent steps up 1 level.
 
 
-DATA_DIR = BASE_DIR/'data'
-CHECKPOINTS_DIR = BASE_DIR/'checkpoints'
+DATA_DIR = BASE_DIR/'data' # Root data folder
+CHECKPOINTS_DIR = BASE_DIR/'checkpoints' # Folder where trained neural network wt files (.pt) are saved.
 
-RAW_DIR = DATA_DIR/'raw' # Holds static DEMs (usually .tif GeoTIFF files)
+RAW_DIR = DATA_DIR/'raw' # Holds static seafloor/land elevation .tif GeoTIFF maps (DEMs - Digital Elevation Models) before storm processing.
 UNSTRUCTURED_DIR = DATA_DIR/'raw_unstructured' # Holds 1D S3 ADCIRC node slices (1D vector of ADCIRC simulation results across mesh nodes, stored in S3 bucket).
 PROCESSED_DIR = DATA_DIR/'processed' # Re-grid wind/pressure cubes, tidal harmonics & ADCIRC outputs to relocatable 2D grids (usually .nc NetCDF files)
 TRAINING_TENSORS_DIR = DATA_DIR/'training_tensors' # Fused 7-var 256x256 NetCDF tensors for training (usually .nc NetCDF files)
-FORECASTS_DIR = DATA_DIR/'forecasts'
-BLACKLIST_PATH = DATA_DIR/'blacklist.txt'
-MANIFEST_PATH = DATA_DIR/'manifest.json'
-IBTRACS_CACHE_PATH = DATA_DIR/'ibtracs_cached_events.json'
+FORECASTS_DIR = DATA_DIR/'forecasts' # Output folder where live predictions (.nc & .png maps) are saved.
+BLACKLIST_PATH = DATA_DIR/'blacklist.txt' # Txt file recording storm IDs whose S3 data was missing or corrupt so batch_orchestrator.py skips them on future runs.
+MANIFEST_PATH = DATA_DIR/'manifest.json' # JSON summary of all prep-ed training storm files (their ocean basic, hemisphere & time steps).
+IBTRACS_CACHE_PATH = DATA_DIR/'ibtracs_cached_events.json' # Local JSON cache of historical storm tracks fetched from NOAA IBTrACS so you don't redownload a huge CSV on every run.
 
 # Private Hugging Face Dataset Repo (defaults to global dataset namespace)
 HF_DATASET_REPO = os.getenv('HF_DATASET_REPO', 'SrimanNar/global-cyclone-surge')
 
-# Lossless HDF5/NetCDF zlib compression (Exact float32 precision, ~4x smaller files)
-NC_COMP = {'zlib': True, 'complevel': 4}
+# Settings dict passed to xarray whenever saving .nc files.
+# zlib: True turns on lossless HDF5/NetCDF zlib compression (exact float32 precision, ~4x smaller files)
+NC_COMP = {'zlib' : True, 'complevel' : 4}
 
-# Create all required dirs if they don't exist (exist_ok = True) so later scripts don't fail on missing dirs.
+# Loops over all 6 folders at import time & creates them if missing.
+# parents = True creates parent folders (data/) auto-ly.
+# exist_ok = True prevents an err if the folder already exists.
 for directory in (RAW_DIR, UNSTRUCTURED_DIR, PROCESSED_DIR, TRAINING_TENSORS_DIR, FORECASTS_DIR, CHECKPOINTS_DIR):
     directory.mkdir(parents = True, exist_ok = True)
 
 
 # Planetary & Atmospheric Constants
 R_EARTH_M = 6_371_000.0 # Mean radius of Earth (6371 km). Assuming spherical Earth for simplicity. This is used to convert lat/lon degrees to meters.
-OMEGA_EARTH = 7.2921159e-5 # Earth's angular velocity (rad/s). Used for Coriolis force calculations.
+OMEGA_EARTH = 7.2921159e-5 # Earth's angular velocity (rad/s). Used for Coriolis force calc-ions.
 STD_ATM_PA = 101_325.0 # Std sea-level atm pressure (Pa). Used as the 0-surge ref. Any drop or rise from this ref will deform the sea surface.
 GRAVITY = 9.81 # Acceleration due to gravity (m/s^2). Used for wind stress & surge calc-ions.
 RHO_AIR = 1.225 # Std sea-level air density (kg/m^3). Used for wind stress calc-ions.
@@ -50,6 +53,8 @@ DEFAULT_SPAN_DEG = 4.0
 # Neural Channel Dims:
 # 16 ext forcing channels: [bathy, wind_u, wind_v, pressure_deficit, sin_lat, cos_lat, sin_lon, cos_lon, 8x local-phase tides]
 # + 3 prev-step fluid channels: [surge_h, surge_u, surge_v] = 19 total input channels
+SUBSTEPS_PER_HOUR = 12
+DT_SECONDS = 3600.0 / SUBSTEPS_PER_HOUR
 FORCING_CHANNELS = 16
 FLUID_CHANNELS = 3
 IN_CHANNELS = FORCING_CHANNELS + FLUID_CHANNELS

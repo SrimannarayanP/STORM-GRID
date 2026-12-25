@@ -7,3 +7,6 @@ venv/
 
 ai_engine/data/
 ai_engine/checkpoints/
+
+results/*.rar
+results/*.zip

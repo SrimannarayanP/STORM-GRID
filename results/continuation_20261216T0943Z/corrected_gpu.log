@@ -1,0 +1,20 @@
+/home/sriman/cyclone-forecaster/ai_engine/odisha_audit.py:80: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  rows = pd.read_csv(saved/'window_metrics_all_162.csv').set_index(['start_t', 'lead_hr'], verify_integrity=True)
+2.14.1+cu130 NVIDIA GeForce RTX 4050 Laptop GPU
+Completed origin 0
+Completed origin 10
+Completed origin 20
+Completed origin 30
+Completed origin 40
+Completed origin 50
+Completed origin 60
+Completed origin 70
+Completed origin 80
+Completed origin 90
+Completed origin 100
+Completed origin 110
+Completed origin 120
+Completed origin 130
+Completed origin 140
+Completed origin 150
+Completed origin 160

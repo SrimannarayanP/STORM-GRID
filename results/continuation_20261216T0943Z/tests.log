@@ -1,0 +1,49 @@
+test_canonical_3way_split_groups_aliases_and_rejects_unresolved (test_eval_benchmark.TestEvalBenchmark.test_canonical_3way_split_groups_aliases_and_rejects_unresolved) ... ok
+test_causal_harmonic_baseline_skip_and_exact_recovery (test_eval_benchmark.TestEvalBenchmark.test_causal_harmonic_baseline_skip_and_exact_recovery) ... ok
+test_constant_0p10m_offset_gives_10cm (test_eval_benchmark.TestEvalBenchmark.test_constant_0p10m_offset_gives_10cm) ... ok
+test_identical_arrays_zero_error (test_eval_benchmark.TestEvalBenchmark.test_identical_arrays_zero_error) ... ok
+test_invalid_nonfinite_ocean_predictions_fail (test_eval_benchmark.TestEvalBenchmark.test_invalid_nonfinite_ocean_predictions_fail) ... ok
+test_masked_land_and_wet_dry_exclusion (test_eval_benchmark.TestEvalBenchmark.test_masked_land_and_wet_dry_exclusion) ... ok
+test_meteo_coordinate_realignment_on_shifted_patch (test_eval_benchmark.TestEvalBenchmark.test_meteo_coordinate_realignment_on_shifted_patch) ... 2026-12-16 11:16:49,252 - [INFO] - [test_shift] Fused meteo forcing from meteo_test_shift.nc (has_msl = True, regridded = True, dx = 0.05384, dy = 0.10041)
+ok
+test_phase4_peak_metrics_and_ablation_configs (test_eval_benchmark.TestEvalBenchmark.test_phase4_peak_metrics_and_ablation_configs) ... ok
+test_recurrent_state_reset_between_runs (test_eval_benchmark.TestEvalBenchmark.test_recurrent_state_reset_between_runs) ... ok
+test_shortened_rollout_never_relabeled_as_24h (test_eval_benchmark.TestEvalBenchmark.test_shortened_rollout_never_relabeled_as_24h) ... ok
+test_storm_overlap_and_alias_detection (test_eval_benchmark.TestEvalBenchmark.test_storm_overlap_and_alias_detection) ... ok
+test_strict_weight_compatibility_refusal (test_eval_benchmark.TestEvalBenchmark.test_strict_weight_compatibility_refusal) ... ok
+test_timestamp_alignment_and_gap_detection (test_eval_benchmark.TestEvalBenchmark.test_timestamp_alignment_and_gap_detection) ... ok
+test_zero_persistence_denominator_undefined (test_eval_benchmark.TestEvalBenchmark.test_zero_persistence_denominator_undefined) ... ok
+test_coastline_agnostic_poisson_all_four_orientations (test_global_pipeline.TestGlobalCyclonePipeline.test_coastline_agnostic_poisson_all_four_orientations) ... ok
+test_coriolis_ekman_hemisphere_deflection (test_global_pipeline.TestGlobalCyclonePipeline.test_coriolis_ekman_hemisphere_deflection) ... ok
+test_domain_patch_antimeridian_and_metrics (test_global_pipeline.TestGlobalCyclonePipeline.test_domain_patch_antimeridian_and_metrics) ... ok
+test_global_catalog_coverage_and_hf_config (test_global_pipeline.TestGlobalCyclonePipeline.test_global_catalog_coverage_and_hf_config) ... ok
+test_holland_cyclone_hemisphere_rotation_and_grib_regrid (test_global_pipeline.TestGlobalCyclonePipeline.test_holland_cyclone_hemisphere_rotation_and_grib_regrid) ... 2026-12-16 11:16:52,323 - [INFO] - Loading meteorological dataset from /tmp/tmptx_jr7k5/mock_gfs_0_360.nc...
+2026-12-16 11:16:52,345 - [INFO] - Calculating hurricane-capped wind stress & normalizing pressure fields...
+ok
+test_longitudinal_tidal_invariance_and_19ch_pinn (test_global_pipeline.TestGlobalCyclonePipeline.test_longitudinal_tidal_invariance_and_19ch_pinn) ... ok
+test_adapted_first_layer_at_reference_longitude (test_storm_continuation.TestResidual.test_adapted_first_layer_at_reference_longitude) ... ok
+test_checkpoint_mode_and_step (test_storm_continuation.TestResidual.test_checkpoint_mode_and_step) ... ok
+test_fixed_target_intersection (test_storm_continuation.TestResidual.test_fixed_target_intersection) ... ok
+test_matched_dataset_and_evaluation (test_storm_continuation.TestResidual.test_matched_dataset_and_evaluation) ... 2026-12-16 11:16:54,158 - [INFO] - Initialized global dataset: 1 simulation file(s) yielding 2 12h windows.
+2026-12-16 11:16:54,187 - [INFO] - Initialized global dataset: 1 simulation file(s) yielding 2 12h windows.
+ok
+test_origin_fit_and_microsteps_never_use_future (test_storm_continuation.TestResidual.test_origin_fit_and_microsteps_never_use_future) ... ok
+test_zero_correction_feedback_and_velocity (test_storm_continuation.TestResidual.test_zero_correction_feedback_and_velocity) ... ok
+test_archive_extension_reuses_first_two_hours (test_storm_continuation.TestSources.test_archive_extension_reuses_first_two_hours) ... ok
+test_companion_times_and_nodes (test_storm_continuation.TestSources.test_companion_times_and_nodes) ... ok
+test_mesh_affine_field_and_missing_nodes (test_storm_continuation.TestSources.test_mesh_affine_field_and_missing_nodes) ... 2026-12-16 11:16:55,082 - [INFO] - Interpolating mesh.nc -> cube.nc...
+2026-12-16 11:16:55,112 - [WARNING] - [analytic] No meteo cube found in /tmp/tmpl9_mndhb; defaulting to calm wind & 1013.25 hPa.
+2026-12-16 11:16:55,159 - [INFO] - Saved complete global training tensor (2 steps, analytic): cube.nc
+2026-12-16 11:16:55,214 - [INFO] - Interpolating mesh.nc -> cube.nc...
+2026-12-16 11:16:55,261 - [INFO] - Interpolating mesh.nc -> cube.nc...
+ok
+test_paged_inventory_and_cycle_selection (test_storm_continuation.TestSources.test_paged_inventory_and_cycle_selection) ... ok
+test_reversed_axes_exact_time_hpa_missing_coverage (test_storm_continuation.TestSources.test_reversed_axes_exact_time_hpa_missing_coverage) ... 2026-12-16 11:16:55,339 - [INFO] - [case] Fused meteo forcing from meteo_case.nc (has_msl = True, regridded = True, dx = 0.00000, dy = 0.00000)
+2026-12-16 11:16:55,441 - [WARNING] - [absent] No meteo cube found in /tmp/tmpuuoxhup_; defaulting to calm wind & 1013.25 hPa.
+ok
+test_velocity_causality (test_storm_continuation.TestSources.test_velocity_causality) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 6.727s
+
+OK

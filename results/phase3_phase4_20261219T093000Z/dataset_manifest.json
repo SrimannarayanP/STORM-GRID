@@ -1,0 +1,562 @@
+{
+  "generated_utc": "2026-12-19T09:28:52.254932+00:00",
+  "tensor_dir": "ai_engine/data/bob_cyclone_tensors",
+  "num_simulations": 5,
+  "strict_validation_errors": [],
+  "split_meta": {
+    "canonical_groups": {
+      "NI_fengal_2024": [
+        "structured_surge_NI_fengal_20241130_puducherry.nc"
+      ],
+      "NI_hamoon_2023": [
+        "structured_surge_NI_hamoon_20231024_chittagong.nc"
+      ],
+      "NI_michaung_2023": [
+        "structured_surge_NI_michaung_20231204_andhra.nc"
+      ],
+      "NI_midhili_2023": [
+        "structured_surge_NI_midhili_20231117_barisal.nc"
+      ],
+      "NI_mocha_2023": [
+        "structured_surge_NI_mocha_20230514_rakhine.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_fengal_2024",
+      "NI_hamoon_2023",
+      "NI_michaung_2023"
+    ],
+    "val_ids": [
+      "NI_midhili_2023"
+    ],
+    "test_ids": [
+      "NI_mocha_2023"
+    ],
+    "unresolved_files": []
+  },
+  "train_files": [
+    "structured_surge_NI_fengal_20241130_puducherry.nc",
+    "structured_surge_NI_hamoon_20231024_chittagong.nc",
+    "structured_surge_NI_michaung_20231204_andhra.nc"
+  ],
+  "val_files": [
+    "structured_surge_NI_midhili_20231117_barisal.nc"
+  ],
+  "test_files": [
+    "structured_surge_NI_mocha_20230514_rakhine.nc"
+  ],
+  "tensor_sha256": {
+    "structured_surge_NI_fengal_20241130_puducherry.nc": "a7b9ac90b5e66a9fdde780daf29977b2b272337d39ad2fa4baa246d01b0eda1e",
+    "structured_surge_NI_hamoon_20231024_chittagong.nc": "6dc6baa5489704cba7c34ba4b00b4b2b481c32dfd09e58566309c0fd59843638",
+    "structured_surge_NI_michaung_20231204_andhra.nc": "72a68ac2196820d054d463671faccac524e0db010166ef616845fc4eee6e631b",
+    "structured_surge_NI_midhili_20231117_barisal.nc": "c7cfd0e7dd4fb2e3971269c111f87041116012e2165d4123e19f91c444cd6a87",
+    "structured_surge_NI_mocha_20230514_rakhine.nc": "b92a6cda481689cb1ac39248df763f3cea2486146839395f768eee197999794b"
+  },
+  "simulations": [
+    {
+      "file": "structured_surge_NI_fengal_20241130_puducherry.nc",
+      "canonical_storm_id": "NI_fengal_2024",
+      "event_id": "NI_fengal_20241130_puducherry",
+      "storm_name": "Fengal",
+      "cycle_utc": "2024-11-28T12:00:00Z",
+      "patch_id": "puducherry_tn_ind",
+      "span_deg": 4.0,
+      "temporal_coverage": {
+        "timesteps": 73,
+        "t_start_utc": "2024-11-28T12:00:00Z",
+        "t_end_utc": "2024-12-01T12:00:00Z",
+        "dt_hr": 1.0
+      },
+      "n_times": 73,
+      "ocean_cells": 33438,
+      "land_cells": 32098,
+      "shelf_lt40m_cells": 3956,
+      "shelf_lt10m_cells": 1426,
+      "min_msl_hpa": 992.7,
+      "max_wind_ms": 22.19,
+      "peak_cwl_m": 0.675,
+      "peak_swl_full_m": 0.276,
+      "peak_swl_target_t36_72_m": 0.276,
+      "cwl_minus_htp_vs_swl_grid_max_diff_cm": 0.0,
+      "nearest_ocean_cells_max": 0,
+      "variables": {
+        "topo": {
+          "source": "ADCIRC native depth below geoid (s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "is_fallback_or_synthetic": false,
+          "min_val": -3728.3066,
+          "max_val": 5.0
+        },
+        "surge_h": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_combined_water_level",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.4515,
+          "max_val": 0.6751
+        },
+        "surge_u": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.6297,
+          "max_val": 0.3794
+        },
+        "surge_v": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.8276,
+          "max_val": 0.4377
+        },
+        "tide_htp": {
+          "source": "NOAA STOFS-2D-Global fields.htp.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.htp.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_harmonic_tide",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.5229,
+          "max_val": 0.5038
+        },
+        "surge_residual_h": {
+          "source": "NOAA STOFS-2D-Global fields.swl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.swl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_non_tidal_surge_residual",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.1131,
+          "max_val": 0.2758
+        },
+        "wind_u": {
+          "source": "NOAA GFS 0.25 deg bilinear (2024-11-28T12:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -17.7497,
+          "max_val": 20.4237
+        },
+        "wind_v": {
+          "source": "NOAA GFS 0.25 deg bilinear (2024-11-28T12:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -22.0692,
+          "max_val": 18.4953
+        },
+        "msl": {
+          "source": "NOAA GFS 0.25 deg bilinear (2024-11-28T12:00:00Z)",
+          "physical_units": "Pa",
+          "datum": "mean_sea_level_pressure",
+          "is_fallback_or_synthetic": false,
+          "min_val": 99270.3203,
+          "max_val": 101357.6719
+        }
+      }
+    },
+    {
+      "file": "structured_surge_NI_hamoon_20231024_chittagong.nc",
+      "canonical_storm_id": "NI_hamoon_2023",
+      "event_id": "NI_hamoon_20231024_chittagong",
+      "storm_name": "Hamoon",
+      "cycle_utc": "2023-10-22T12:00:00Z",
+      "patch_id": "chittagong_coxs_bgd",
+      "span_deg": 4.0,
+      "temporal_coverage": {
+        "timesteps": 73,
+        "t_start_utc": "2023-10-22T12:00:00Z",
+        "t_end_utc": "2023-10-25T12:00:00Z",
+        "dt_hr": 1.0
+      },
+      "n_times": 73,
+      "ocean_cells": 26325,
+      "land_cells": 39211,
+      "shelf_lt40m_cells": 13851,
+      "shelf_lt10m_cells": 8800,
+      "min_msl_hpa": 1001.37,
+      "max_wind_ms": 17.61,
+      "peak_cwl_m": 1.342,
+      "peak_swl_full_m": 0.383,
+      "peak_swl_target_t36_72_m": 0.383,
+      "cwl_minus_htp_vs_swl_grid_max_diff_cm": 0.0,
+      "nearest_ocean_cells_max": 0,
+      "variables": {
+        "topo": {
+          "source": "ADCIRC native depth below geoid (s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1412.9116,
+          "max_val": 5.0
+        },
+        "surge_h": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_combined_water_level",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.0482,
+          "max_val": 1.3422
+        },
+        "surge_u": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.7811,
+          "max_val": 0.7145
+        },
+        "surge_v": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.0629,
+          "max_val": 0.8714
+        },
+        "tide_htp": {
+          "source": "NOAA STOFS-2D-Global fields.htp.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.htp.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_harmonic_tide",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.3197,
+          "max_val": 1.3088
+        },
+        "surge_residual_h": {
+          "source": "NOAA STOFS-2D-Global fields.swl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.swl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_non_tidal_surge_residual",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.2333,
+          "max_val": 0.3826
+        },
+        "wind_u": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-10-22T12:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -15.6828,
+          "max_val": 10.5215
+        },
+        "wind_v": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-10-22T12:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -12.9628,
+          "max_val": 15.4806
+        },
+        "msl": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-10-22T12:00:00Z)",
+          "physical_units": "Pa",
+          "datum": "mean_sea_level_pressure",
+          "is_fallback_or_synthetic": false,
+          "min_val": 100136.9609,
+          "max_val": 101959.0312
+        }
+      }
+    },
+    {
+      "file": "structured_surge_NI_michaung_20231204_andhra.nc",
+      "canonical_storm_id": "NI_michaung_2023",
+      "event_id": "NI_michaung_20231204_andhra",
+      "storm_name": "Michaung",
+      "cycle_utc": "2023-12-03T00:00:00Z",
+      "patch_id": "nellore_ap_ind",
+      "span_deg": 4.0,
+      "temporal_coverage": {
+        "timesteps": 73,
+        "t_start_utc": "2023-12-03T00:00:00Z",
+        "t_end_utc": "2023-12-06T00:00:00Z",
+        "dt_hr": 1.0
+      },
+      "n_times": 73,
+      "ocean_cells": 25480,
+      "land_cells": 40056,
+      "shelf_lt40m_cells": 3763,
+      "shelf_lt10m_cells": 1210,
+      "min_msl_hpa": 988.75,
+      "max_wind_ms": 25.36,
+      "peak_cwl_m": 0.624,
+      "peak_swl_full_m": 0.563,
+      "peak_swl_target_t36_72_m": 0.563,
+      "cwl_minus_htp_vs_swl_grid_max_diff_cm": 0.0,
+      "nearest_ocean_cells_max": 0,
+      "variables": {
+        "topo": {
+          "source": "ADCIRC native depth below geoid (s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "is_fallback_or_synthetic": false,
+          "min_val": -3414.1821,
+          "max_val": 5.0
+        },
+        "surge_h": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_combined_water_level",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.2702,
+          "max_val": 0.6239
+        },
+        "surge_u": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.8174,
+          "max_val": 0.4717
+        },
+        "surge_v": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.2076,
+          "max_val": 0.7121
+        },
+        "tide_htp": {
+          "source": "NOAA STOFS-2D-Global fields.htp.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.htp.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_harmonic_tide",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.2513,
+          "max_val": 0.3464
+        },
+        "surge_residual_h": {
+          "source": "NOAA STOFS-2D-Global fields.swl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.swl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_non_tidal_surge_residual",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.0862,
+          "max_val": 0.5625
+        },
+        "wind_u": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-12-03T00:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -23.2013,
+          "max_val": 23.3943
+        },
+        "wind_v": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-12-03T00:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -21.0683,
+          "max_val": 23.4088
+        },
+        "msl": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-12-03T00:00:00Z)",
+          "physical_units": "Pa",
+          "datum": "mean_sea_level_pressure",
+          "is_fallback_or_synthetic": false,
+          "min_val": 98874.6641,
+          "max_val": 101477.0938
+        }
+      }
+    },
+    {
+      "file": "structured_surge_NI_midhili_20231117_barisal.nc",
+      "canonical_storm_id": "NI_midhili_2023",
+      "event_id": "NI_midhili_20231117_barisal",
+      "storm_name": "Midhili",
+      "cycle_utc": "2023-11-15T00:00:00Z",
+      "patch_id": "barisal_meghna_bgd",
+      "span_deg": 4.0,
+      "temporal_coverage": {
+        "timesteps": 73,
+        "t_start_utc": "2023-11-15T00:00:00Z",
+        "t_end_utc": "2023-11-18T00:00:00Z",
+        "dt_hr": 1.0
+      },
+      "n_times": 73,
+      "ocean_cells": 36012,
+      "land_cells": 29524,
+      "shelf_lt40m_cells": 16614,
+      "shelf_lt10m_cells": 11340,
+      "min_msl_hpa": 1004.55,
+      "max_wind_ms": 19.85,
+      "peak_cwl_m": 2.245,
+      "peak_swl_full_m": 0.363,
+      "peak_swl_target_t36_72_m": 0.363,
+      "cwl_minus_htp_vs_swl_grid_max_diff_cm": 0.0,
+      "nearest_ocean_cells_max": 0,
+      "variables": {
+        "topo": {
+          "source": "ADCIRC native depth below geoid (s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1434.1818,
+          "max_val": 5.0
+        },
+        "surge_h": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_combined_water_level",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.695,
+          "max_val": 2.2454
+        },
+        "surge_u": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.9811,
+          "max_val": 1.1581
+        },
+        "surge_v": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.2842,
+          "max_val": 1.4176
+        },
+        "tide_htp": {
+          "source": "NOAA STOFS-2D-Global fields.htp.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.htp.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_harmonic_tide",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.6418,
+          "max_val": 2.2572
+        },
+        "surge_residual_h": {
+          "source": "NOAA STOFS-2D-Global fields.swl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.swl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_non_tidal_surge_residual",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.4704,
+          "max_val": 0.3633
+        },
+        "wind_u": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-11-15T00:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -17.6273,
+          "max_val": 15.7974
+        },
+        "wind_v": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-11-15T00:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -17.8587,
+          "max_val": 18.8299
+        },
+        "msl": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-11-15T00:00:00Z)",
+          "physical_units": "Pa",
+          "datum": "mean_sea_level_pressure",
+          "is_fallback_or_synthetic": false,
+          "min_val": 100455.25,
+          "max_val": 101794.9688
+        }
+      }
+    },
+    {
+      "file": "structured_surge_NI_mocha_20230514_rakhine.nc",
+      "canonical_storm_id": "NI_mocha_2023",
+      "event_id": "NI_mocha_20230514_rakhine",
+      "storm_name": "Mocha",
+      "cycle_utc": "2023-05-12T00:00:00Z",
+      "patch_id": "sittwe_rakhine_mmr",
+      "span_deg": 4.0,
+      "temporal_coverage": {
+        "timesteps": 73,
+        "t_start_utc": "2023-05-12T00:00:00Z",
+        "t_end_utc": "2023-05-15T00:00:00Z",
+        "dt_hr": 1.0
+      },
+      "n_times": 73,
+      "ocean_cells": 36169,
+      "land_cells": 29367,
+      "shelf_lt40m_cells": 11797,
+      "shelf_lt10m_cells": 4825,
+      "min_msl_hpa": 939.7,
+      "max_wind_ms": 54.54,
+      "peak_cwl_m": 1.944,
+      "peak_swl_full_m": 2.551,
+      "peak_swl_target_t36_72_m": 2.551,
+      "cwl_minus_htp_vs_swl_grid_max_diff_cm": 0.0,
+      "nearest_ocean_cells_max": 0,
+      "variables": {
+        "topo": {
+          "source": "ADCIRC native depth below geoid (s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "is_fallback_or_synthetic": false,
+          "min_val": -2297.5676,
+          "max_val": 5.0
+        },
+        "surge_h": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.cwl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_combined_water_level",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.5804,
+          "max_val": 1.9437
+        },
+        "surge_u": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.4668,
+          "max_val": 0.7686
+        },
+        "surge_v": {
+          "source": "NOAA STOFS-2D-Global fields.cwl.vel.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.cwl.vel.nc)",
+          "physical_units": "m s-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.1214,
+          "max_val": 1.6554
+        },
+        "tide_htp": {
+          "source": "NOAA STOFS-2D-Global fields.htp.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.htp.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_harmonic_tide",
+          "is_fallback_or_synthetic": false,
+          "min_val": -1.1439,
+          "max_val": 1.0848
+        },
+        "surge_residual_h": {
+          "source": "NOAA STOFS-2D-Global fields.swl.nc (s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.swl.nc)",
+          "physical_units": "m",
+          "datum": "Model_MSL_non_tidal_surge_residual",
+          "is_fallback_or_synthetic": false,
+          "min_val": -0.9346,
+          "max_val": 2.5514
+        },
+        "wind_u": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-05-12T00:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -44.8872,
+          "max_val": 50.3443
+        },
+        "wind_v": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-05-12T00:00:00Z)",
+          "physical_units": "m s-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "min_val": -47.5497,
+          "max_val": 52.1069
+        },
+        "msl": {
+          "source": "NOAA GFS 0.25 deg bilinear (2023-05-12T00:00:00Z)",
+          "physical_units": "Pa",
+          "datum": "mean_sea_level_pressure",
+          "is_fallback_or_synthetic": false,
+          "min_val": 93970.1797,
+          "max_val": 101484.3125
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,523 @@
+{
+  "generated_utc": "2026-12-16T06:53:53.523198+00:00",
+  "split_requested": "in-sample-exploratory",
+  "seed": 42,
+  "start_t": 0,
+  "requested_primary_hours": 24,
+  "requested_extended_hours": [
+    48,
+    72
+  ],
+  "run_executed": true,
+  "blockers": [],
+  "environment": {
+    "repo_root": "/home/sriman/cyclone-forecaster",
+    "git_remote_origin": "https://github.com/SrimannarayanP/STORM-GRID.git",
+    "git_head_commit": "3d6cc12d530fd555ff73dfcad25705569a9e8cbf",
+    "git_status": "## master...origin/master\n M .gitignore\n M ai_engine/eval_rollout.py\n?? ai_engine/benchmark_eval.py\n?? ai_engine/tests/test_eval_benchmark.py\n?? results/",
+    "git_diff_stat": ".gitignore                |  2 +-\n ai_engine/eval_rollout.py | 17 +++++++++++++++++\n 2 files changed, 18 insertions(+), 1 deletion(-)",
+    "python_version": "3.14.4",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "pytorch_version": "2.14.1+cu130",
+    "hardware": {
+      "cuda_available": true,
+      "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "total_vram_mib": 6140.5,
+      "bf16_supported": true
+    }
+  },
+  "repo_1_cyclone_forecaster_audit": {
+    "url": "https://github.com/SrimannarayanP/cyclone-forecaster",
+    "status": "MISSING_REPO_CHECKOUT",
+    "checked_paths": [
+      "/home/sriman",
+      "/tmp",
+      "/home/sriman/cyclone-forecaster"
+    ],
+    "present_local_terrain_artifacts": [
+      "/home/sriman/cyclone-forecaster/ai_engine/data/raw/srtm_puri.tif",
+      "/home/sriman/cyclone-forecaster/ai_engine/data/raw/bathymetry_bay_of_bengal.tif",
+      "/home/sriman/cyclone-forecaster/data_pipeline/data/processed/puri_unified_mesh.tif"
+    ],
+    "non_comparability_note": "Hazard inundation polygons (cyclone-forecaster backend) and 2D sea-surface elevation grids (STORM-GRID) measure different physical quantities and must never be compared via RMSE or speedup claims."
+  },
+  "primary_checkpoint_audit": {
+    "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt",
+    "name": "surge_unet_weights_epoch_10.pt",
+    "sha256": "399bfbe71ab788510a5d9723f4fbc7a979ea3732f051737bfc1d9ae050da8138",
+    "size_bytes": 28381212,
+    "mtime_utc": "2026-11-03T14:49:15.256441+00:00",
+    "inferred_epoch": 10,
+    "tensor_count": 49,
+    "param_count": 7090435,
+    "dtypes": [
+      "torch.float32"
+    ],
+    "in_conv_shape": [
+      64,
+      14,
+      3,
+      3
+    ],
+    "non_finite_keys": []
+  },
+  "checkpoint_load": {
+    "status": "loaded_adapted",
+    "weight_mode": "adapted_14ch_to_19ch_2880_zero_padded",
+    "checkpoint_name": "surge_unet_weights_epoch_10.pt",
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "shape_mismatches": {
+      "down1.conv.0.weight": {
+        "checkpoint": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "model": [
+          64,
+          19,
+          3,
+          3
+        ]
+      }
+    },
+    "checkpoint_param_count": 7090435,
+    "model_param_count": 7093315,
+    "untrained_zero_padded_params": 2880,
+    "load_description": "adapted-14ch->19ch (surge_unet_weights_epoch_10.pt)"
+  },
+  "baseline_b_data_only": "UNAVAILABLE",
+  "ablation_checkpoints": "UNAVAILABLE",
+  "inventory": {
+    "checkpoints": [
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_1.pt",
+        "name": "surge_unet_weights_epoch_1.pt",
+        "sha256": "97745d1bbeccb8c7c02e106f6e7de1a26b116b5bc501a814f551945af0244343",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:22:26.116911+00:00",
+        "inferred_epoch": 1,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt",
+        "name": "surge_unet_weights_epoch_10.pt",
+        "sha256": "399bfbe71ab788510a5d9723f4fbc7a979ea3732f051737bfc1d9ae050da8138",
+        "size_bytes": 28381212,
+        "mtime_utc": "2026-11-03T14:49:15.256441+00:00",
+        "inferred_epoch": 10,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_2.pt",
+        "name": "surge_unet_weights_epoch_2.pt",
+        "sha256": "041a211092ad8634c26837edb10f7f0f18971cf2090105af3918871d1e45cd05",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:24:52.628866+00:00",
+        "inferred_epoch": 2,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_3.pt",
+        "name": "surge_unet_weights_epoch_3.pt",
+        "sha256": "cedf2d3fb8122250430c3df374eb6f9b2e4bbfc371a69d9bd507107edf4a9f8d",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:27:48.540816+00:00",
+        "inferred_epoch": 3,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_4.pt",
+        "name": "surge_unet_weights_epoch_4.pt",
+        "sha256": "71c3c481749af23188924cc28dc5433f274bfcbb37fdb8ff7ba2a67e7be51b4f",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:30:57.472765+00:00",
+        "inferred_epoch": 4,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_5.pt",
+        "name": "surge_unet_weights_epoch_5.pt",
+        "sha256": "d76b6f4748ca123fd7d572fd5297732e765e74a3ec6bfa7186f48a28408c4f36",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:34:01.320708+00:00",
+        "inferred_epoch": 5,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_6.pt",
+        "name": "surge_unet_weights_epoch_6.pt",
+        "sha256": "f2efaec476939245dda8da277b1dd74c05f70d44ebce02d08e888446cf804262",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:37:04.516654+00:00",
+        "inferred_epoch": 6,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_7.pt",
+        "name": "surge_unet_weights_epoch_7.pt",
+        "sha256": "3cef383028d3e78426c6c848b522a82a1ef93aed24405c6185502debf940c55f",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:40:07.112600+00:00",
+        "inferred_epoch": 7,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_8.pt",
+        "name": "surge_unet_weights_epoch_8.pt",
+        "sha256": "3d9b34eca9215eeab661d7355928efb3eeba19a6ebac6e663116a710dc97b840",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:43:09.928545+00:00",
+        "inferred_epoch": 8,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_9.pt",
+        "name": "surge_unet_weights_epoch_9.pt",
+        "sha256": "a690d84cf773de9feddee8263bc955bef9093e4105475fe369d257a7cf1c1c8b",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:46:12.524496+00:00",
+        "inferred_epoch": 9,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": []
+      }
+    ],
+    "training_logs_found": [],
+    "structured_tensors": [
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/data/training_tensors/structured_surge_20230112.nc",
+        "name": "structured_surge_20230112.nc",
+        "sha256": "fac180da74239e9d3167abb7e6ee497c28a52258ab8e2918aae60f6e559db15b",
+        "size_bytes": 88693067,
+        "dims": {
+          "y": 256,
+          "x": 256,
+          "time": 186
+        },
+        "vars": [
+          "topo",
+          "surge_h",
+          "surge_u",
+          "surge_v",
+          "wind_u",
+          "wind_v",
+          "msl"
+        ],
+        "attrs": {
+          "patch_id": "odisha_ind",
+          "center_lat": 19.95059,
+          "center_lon": 86.00284,
+          "span_deg": 3.898,
+          "resolution": 256,
+          "hemisphere": "NH"
+        },
+        "t_start_utc": "2023-01-11T19:00:00Z",
+        "t_end_utc": "2023-01-19T12:00:00Z"
+      }
+    ],
+    "synthetic_forecast_demos": [
+      {
+        "name": "forecast_fiji_dateline_sp_20250915T0000Z.nc",
+        "meteo_source": "Holland-1980-Vortex(Vmax=55m/s)",
+        "ocean_init_source": "Inverted-Barometer-Equilibrium",
+        "checkpoint": "surge_unet_weights_epoch_10.pt",
+        "excluded_from_accuracy_benchmark": true
+      },
+      {
+        "name": "forecast_quelimane_moz_sh_20250915T0000Z.nc",
+        "meteo_source": "Holland-1980-Vortex(Vmax=55m/s)",
+        "ocean_init_source": "Inverted-Barometer-Equilibrium",
+        "checkpoint": "surge_unet_weights_epoch_10.pt",
+        "excluded_from_accuracy_benchmark": true
+      },
+      {
+        "name": "forecast_tampa_fl_usa_20250915T0000Z.nc",
+        "meteo_source": "Holland-1980-Vortex(Vmax=55m/s)",
+        "ocean_init_source": "Inverted-Barometer-Equilibrium",
+        "checkpoint": "surge_unet_weights_epoch_10.pt",
+        "excluded_from_accuracy_benchmark": true
+      }
+    ]
+  },
+  "split_counts": {
+    "train_files": 1,
+    "val_files": 0,
+    "test_files": 0
+  },
+  "split_audit": {
+    "records": [
+      {
+        "file": "structured_surge_20230112.nc",
+        "raw_stem": "20230112",
+        "catalog_event_id": "NI_tide_20230112_odisha",
+        "canonical_storm_id": "NI_calmtide_2023",
+        "patch_id": "odisha_ind",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_legacy_alias",
+        "split": "train"
+      }
+    ],
+    "overlapping_canonical_storms": [],
+    "overlap_train_val": [],
+    "overlap_train_test": [],
+    "overlap_val_test": [],
+    "overlapping_patches_train_val": [],
+    "overlapping_patches_train_test": [],
+    "overlapping_patches_val_test": [],
+    "alias_collisions": [],
+    "unresolved_files": [],
+    "has_storm_leakage": false
+  },
+  "catalog_collision_audit": {
+    "total_seed_events": 48,
+    "unique_canonical_storms": 47,
+    "multi_entry_canonical_storms": {
+      "SI_freddy_2023": [
+        "SI_freddy_20230311_quelimane",
+        "SI_freddy_20230224_vilankulo"
+      ]
+    },
+    "shared_patches": {
+      "apalachee_fl_usa": [
+        "NA_helene_20240926_bigbend",
+        "NA_idalia_20230830_bigbend"
+      ],
+      "odisha_ind": [
+        "NI_dana_20241024_odisha",
+        "NI_tide_20240115_odisha",
+        "NI_tide_20230112_odisha"
+      ]
+    }
+  },
+  "rollout_audits": [
+    {
+      "file": "structured_surge_20230112.nc",
+      "storm_meta": {
+        "file": "structured_surge_20230112.nc",
+        "raw_stem": "20230112",
+        "catalog_event_id": "NI_tide_20230112_odisha",
+        "canonical_storm_id": "NI_calmtide_2023",
+        "patch_id": "odisha_ind",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_legacy_alias"
+      },
+      "timestamp_audit": {
+        "n_total_timesteps": 186,
+        "start_t": 0,
+        "init_time_utc": "2023-01-11T19:00:00Z",
+        "requested_hrs": 72,
+        "available_raw_hrs": 185,
+        "contiguous_valid_hrs": 72,
+        "is_shortened": false,
+        "has_timestamp_discontinuity": false,
+        "discontinuity_step": null
+      },
+      "static_ocean_only_diag": {
+        "1": {
+          "model_rmse_cm": 6.655557041516246,
+          "pers_rmse_cm": 25.215060936549055,
+          "n_cells": 34538
+        },
+        "6": {
+          "model_rmse_cm": 24.253790363668287,
+          "pers_rmse_cm": 117.25475935249419,
+          "n_cells": 34538
+        },
+        "12": {
+          "model_rmse_cm": 17.46057843526891,
+          "pers_rmse_cm": 19.369293132383973,
+          "n_cells": 34538
+        },
+        "24": {
+          "model_rmse_cm": 27.589481232723017,
+          "pers_rmse_cm": 6.287781828308211,
+          "n_cells": 34538
+        },
+        "48": {
+          "model_rmse_cm": 22.62773422697356,
+          "pers_rmse_cm": 9.544089869653194,
+          "n_cells": 34538
+        },
+        "72": {
+          "model_rmse_cm": 23.454322116363887,
+          "pers_rmse_cm": 17.099527409214755,
+          "n_cells": 34538
+        }
+      }
+    }
+  ],
+  "cohort_info": {
+    "primary_cohort_storms": [
+      "NI_calmtide_2023"
+    ],
+    "excluded_shortened_windows": [],
+    "bootstrap_by_lead": {
+      "1": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": -18.559503895032808,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "6": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": -93.19901218635965,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "12": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": -1.9087146971150624,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "24": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": 21.301699404414805,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "48": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": 13.083644357320365,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "72": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": 6.354794707149132,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      }
+    }
+  },
+  "reproduction_commands": {
+    "unit_tests": "/home/sriman/cyclone-forecaster/venv/bin/python -m unittest discover -s /home/sriman/cyclone-forecaster/ai_engine/tests -v",
+    "strict_val_audit": "/home/sriman/cyclone-forecaster/venv/bin/python /home/sriman/cyclone-forecaster/ai_engine/eval_rollout.py --benchmark --split val --checkpoint /home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt --start-t 0 --seed 42 --hours 24 --output-dir /home/sriman/cyclone-forecaster/results/eval_20261216T064500Z/val_strict_audit",
+    "exploratory_full": "/home/sriman/cyclone-forecaster/venv/bin/python /home/sriman/cyclone-forecaster/ai_engine/eval_rollout.py --benchmark --split in-sample-exploratory --allow-adapted-14to19 --checkpoint /home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt --start-t 0 --seed 42 --hours 24 --extended-horizons 48 72 --run-runtime --run-sensitivity --output-dir /home/sriman/cyclone-forecaster/results/eval_20261216T064500Z"
+  }
+}

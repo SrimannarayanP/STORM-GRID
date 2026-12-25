@@ -1,0 +1,12 @@
+{
+  "solver_commit": "3d6cc12",
+  "max_abs_delta_from_saved_ms": [
+    0.0,
+    0.0
+  ],
+  "perturbation": "Add 0.10 m on static ocean at index 37. Inspect index 36.",
+  "before_origin_comparison_max_abs_change_ms": [
+    0.01784461736679077,
+    0.016853272914886475
+  ]
+}

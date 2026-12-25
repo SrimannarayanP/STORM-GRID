@@ -1,0 +1,33 @@
+{
+  "updated_utc": "2026-11-30T08:11:35.470556+00:00",
+  "num_storms": 1,
+  "basins": {
+    "NI": 1
+  },
+  "hemispheres": {
+    "NH": 1,
+    "SH": 0
+  },
+  "static_layers": [
+    "bathymetry_bay_of_bengal.tif",
+    "srtm_puri.tif"
+  ],
+  "storms": {
+    "20230112": {
+      "basin": "NI",
+      "hemisphere": "NH",
+      "patch_id": "odisha_ind",
+      "center_lat": 19.95059,
+      "center_lon": 86.00284,
+      "timesteps": 186,
+      "t_start": "2023-01-11T19:00:00.000000000",
+      "t_end": "2023-01-19T12:00:00.000000000",
+      "peak_water_level_m": 1.5059,
+      "max_wind_ms": 7.98,
+      "min_pressure_hpa": 1013.25,
+      "has_raw_unstructured": true,
+      "has_meteo_forcing": true,
+      "has_structured_tensor": true
+    }
+  }
+}

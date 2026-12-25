@@ -1,0 +1,98 @@
+{
+  "tensor_dir": "/home/sriman/cyclone-forecaster/ai_engine/data/training_tensors",
+  "tensor_sha256": {
+    "structured_surge_20230112.nc": "fac180da74239e9d3167abb7e6ee497c28a52258ab8e2918aae60f6e559db15b"
+  },
+  "split": {
+    "canonical_groups": {
+      "NI_calmtide_2023": [
+        "structured_surge_20230112.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_calmtide_2023"
+    ],
+    "val_ids": [],
+    "test_ids": [],
+    "unresolved_files": []
+  },
+  "blockers": [
+    "structured_surge_20230112.nc: baseline or unresolved storm",
+    "structured_surge_20230112.nc: synthetic or unverified source metadata",
+    "structured_surge_20230112.nc: missing or mismatched forecast cycle",
+    "structured_surge_20230112.nc: invalid topo dimensions, units or data",
+    "structured_surge_20230112.nc: invalid surge_h dimensions, units or data",
+    "structured_surge_20230112.nc: invalid surge_u dimensions, units or data",
+    "structured_surge_20230112.nc: invalid surge_v dimensions, units or data",
+    "structured_surge_20230112.nc: invalid msl dimensions, units or data",
+    "structured_surge_20230112.nc: invalid wind_u dimensions, units or data",
+    "structured_surge_20230112.nc: invalid wind_v dimensions, units or data",
+    "structured_surge_20230112.nc: invalid or fallback values",
+    "Need disjoint, nonempty canonical train, validation and test splits"
+  ],
+  "seed": 42,
+  "epochs": 15,
+  "batch_size": 2,
+  "dt_seconds": 300.0,
+  "first_origin": 36,
+  "horizon_hours": 12,
+  "warm_start": false,
+  "runs": [
+    {
+      "mode": "direct",
+      "config_id": "A_data_no_rollout",
+      "pde_weight": 0.0,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/direct/A_data_no_rollout"
+    },
+    {
+      "mode": "direct",
+      "config_id": "B_pinn_no_rollout",
+      "pde_weight": 0.01,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/direct/B_pinn_no_rollout"
+    },
+    {
+      "mode": "direct",
+      "config_id": "C_data_pushforward",
+      "pde_weight": 0.0,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/direct/C_data_pushforward"
+    },
+    {
+      "mode": "direct",
+      "config_id": "D_pinn_pushforward",
+      "pde_weight": 0.01,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/direct/D_pinn_pushforward"
+    },
+    {
+      "mode": "residual",
+      "config_id": "A_data_no_rollout",
+      "pde_weight": 0.0,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/residual/A_data_no_rollout"
+    },
+    {
+      "mode": "residual",
+      "config_id": "B_pinn_no_rollout",
+      "pde_weight": 0.01,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/residual/B_pinn_no_rollout"
+    },
+    {
+      "mode": "residual",
+      "config_id": "C_data_pushforward",
+      "pde_weight": 0.0,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/residual/C_data_pushforward"
+    },
+    {
+      "mode": "residual",
+      "config_id": "D_pinn_pushforward",
+      "pde_weight": 0.01,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/residual/D_pinn_pushforward"
+    }
+  ]
+}

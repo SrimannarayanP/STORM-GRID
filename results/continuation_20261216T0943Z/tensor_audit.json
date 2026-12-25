@@ -1,0 +1,55 @@
+{
+  "raw_rebuild_max_h_difference_m": 1.117196798324585,
+  "spatial_cells_differing_over_1e_5_m": 275,
+  "nearest_ocean_cells": 940,
+  "raw_velocity_abs_max": [
+    0.0,
+    0.0
+  ],
+  "old_wind_equals_source_by_index": true,
+  "old_pressure_unique_pa": [
+    101325.0
+  ],
+  "spatial_offset_deg": {
+    "x": 0.05384063720703125,
+    "y": 0.10041046142578125
+  },
+  "matched_minus_original": {
+    "topo": {
+      "max_abs": 0.0,
+      "rms": 0.0
+    },
+    "surge_h": {
+      "max_abs": 0.0,
+      "rms": 0.0
+    },
+    "surge_u": {
+      "max_abs": 0.19885697960853577,
+      "rms": 0.0027325425762683153
+    },
+    "surge_v": {
+      "max_abs": 0.16570621728897095,
+      "rms": 0.0031845727935433388
+    },
+    "wind_u": {
+      "max_abs": 2.724155902862549,
+      "rms": 0.21651330590248108
+    },
+    "wind_v": {
+      "max_abs": 3.341550350189209,
+      "rms": 0.24870343506336212
+    },
+    "msl": {
+      "max_abs": 0.0,
+      "rms": 0.0
+    }
+  },
+  "sha256": {
+    "/home/sriman/cyclone-forecaster/ai_engine/data/raw_unstructured/unstructured_surge_20230112.nc": "80655c831bc60d99278091cb8290c9eed642b48095230c2ade861d44b5127f00",
+    "/home/sriman/cyclone-forecaster/ai_engine/data/processed/wind_20230112.nc": "1794defd8df42195ee3da04c9183f4545deff8f4df48b8e017c1c6dbc23bcce2",
+    "/home/sriman/cyclone-forecaster/ai_engine/data/training_tensors/structured_surge_20230112.nc": "fac180da74239e9d3167abb7e6ee497c28a52258ab8e2918aae60f6e559db15b",
+    "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt": "399bfbe71ab788510a5d9723f4fbc7a979ea3732f051737bfc1d9ae050da8138",
+    "ai_engine/data/audit_20261216T0943Z/raw_rebuild/structured_surge_20230112.nc": "8b3c8a0025e2042d32cfb75beb334caf67ff7d91867e306419207177f54b754c",
+    "ai_engine/data/audit_20261216T0943Z/matched/structured_surge_20230112.nc": "97461dd496a9a0db2e70bb449d8f83df1b330f25e89f527f8cb0de2c46f81198"
+  }
+}

@@ -1,0 +1,30 @@
+/home/sriman/.config/matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /tmp/matplotlib-ya_19zac because there was an issue with the default path (/home/sriman/.config/matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+test_canonical_3way_split_groups_aliases_and_rejects_unresolved (test_eval_benchmark.TestEvalBenchmark.test_canonical_3way_split_groups_aliases_and_rejects_unresolved) ... ok
+test_causal_harmonic_baseline_skip_and_exact_recovery (test_eval_benchmark.TestEvalBenchmark.test_causal_harmonic_baseline_skip_and_exact_recovery) ... ok
+test_constant_0p10m_offset_gives_10cm (test_eval_benchmark.TestEvalBenchmark.test_constant_0p10m_offset_gives_10cm) ... ok
+test_identical_arrays_zero_error (test_eval_benchmark.TestEvalBenchmark.test_identical_arrays_zero_error) ... ok
+test_invalid_nonfinite_ocean_predictions_fail (test_eval_benchmark.TestEvalBenchmark.test_invalid_nonfinite_ocean_predictions_fail) ... ok
+test_masked_land_and_wet_dry_exclusion (test_eval_benchmark.TestEvalBenchmark.test_masked_land_and_wet_dry_exclusion) ... ok
+test_meteo_coordinate_realignment_on_shifted_patch (test_eval_benchmark.TestEvalBenchmark.test_meteo_coordinate_realignment_on_shifted_patch) ... 2026-12-16 10:21:35,212 - [INFO] - [test_shift] Fused meteo forcing from meteo_test_shift.nc (has_msl = True, regridded = True, dx = 0.05384, dy = 0.10041)
+ok
+test_phase4_peak_metrics_and_ablation_configs (test_eval_benchmark.TestEvalBenchmark.test_phase4_peak_metrics_and_ablation_configs) ... ok
+test_recurrent_state_reset_between_runs (test_eval_benchmark.TestEvalBenchmark.test_recurrent_state_reset_between_runs) ... ok
+test_shortened_rollout_never_relabeled_as_24h (test_eval_benchmark.TestEvalBenchmark.test_shortened_rollout_never_relabeled_as_24h) ... ok
+test_storm_overlap_and_alias_detection (test_eval_benchmark.TestEvalBenchmark.test_storm_overlap_and_alias_detection) ... ok
+test_strict_weight_compatibility_refusal (test_eval_benchmark.TestEvalBenchmark.test_strict_weight_compatibility_refusal) ... ok
+test_timestamp_alignment_and_gap_detection (test_eval_benchmark.TestEvalBenchmark.test_timestamp_alignment_and_gap_detection) ... ok
+test_zero_persistence_denominator_undefined (test_eval_benchmark.TestEvalBenchmark.test_zero_persistence_denominator_undefined) ... ok
+test_coastline_agnostic_poisson_all_four_orientations (test_global_pipeline.TestGlobalCyclonePipeline.test_coastline_agnostic_poisson_all_four_orientations) ... ok
+test_coriolis_ekman_hemisphere_deflection (test_global_pipeline.TestGlobalCyclonePipeline.test_coriolis_ekman_hemisphere_deflection) ... ok
+test_domain_patch_antimeridian_and_metrics (test_global_pipeline.TestGlobalCyclonePipeline.test_domain_patch_antimeridian_and_metrics) ... ok
+test_global_catalog_coverage_and_hf_config (test_global_pipeline.TestGlobalCyclonePipeline.test_global_catalog_coverage_and_hf_config) ... ok
+test_holland_cyclone_hemisphere_rotation_and_grib_regrid (test_global_pipeline.TestGlobalCyclonePipeline.test_holland_cyclone_hemisphere_rotation_and_grib_regrid) ... 2026-12-16 10:21:38,572 - [INFO] - Loading meteorological dataset from /tmp/tmpbvp5fs4m/mock_gfs_0_360.nc...
+2026-12-16 10:21:38,589 - [INFO] - Calculating hurricane-capped wind stress & normalizing pressure fields...
+ok
+test_longitudinal_tidal_invariance_and_19ch_pinn (test_global_pipeline.TestGlobalCyclonePipeline.test_longitudinal_tidal_invariance_and_19ch_pinn) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 6.588s
+
+OK

@@ -1,0 +1,1002 @@
+{
+  "generated_utc": "2026-12-16T10:27:20.136104+00:00",
+  "pilot_basin": "NI_Bay_of_Bengal",
+  "num_candidate_cyclones": 8,
+  "num_s3_verified": 8,
+  "sandbox_network_egress_blocked": false,
+  "endpoints": {
+    "open_meteo_era5": {
+      "http_status": 200,
+      "reachable": true,
+      "error": null
+    },
+    "noaa_erddap_etopo2022": {
+      "http_status": null,
+      "reachable": false,
+      "error": "ConnectionError: HTTPSConnectionPool(host='coastwatch.pfeg.noaa.gov', port=443): Max retries exceeded with url: /erddap/info/ETOPO_2022_v1_60s/index.json (Caused by NewConnectionError(\"HTTPSConnection(host='coastwatch.pfeg.noaa.gov', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))"
+    }
+  },
+  "candidate_cyclones": [
+    {
+      "event_id": "NI_fengal_20241130_puducherry",
+      "storm_name": "Fengal",
+      "date_str": "20241130",
+      "patch_id": "puducherry_tn_ind",
+      "center_lat": 12.0,
+      "center_lon": 80.0,
+      "category_note": "Cyclonic Storm Coromandel / Puducherry shelf surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5260,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12252814078,
+              "etag": "\"b1f0facfa4b636b34abaf460a6632802-1461\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 26118796970,
+              "etag": "\"2212f82260bcdaf5e9b1492e1ce56e8b-3114\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11850211674,
+              "etag": "\"7311806c344052f05c5b829d6d8bfc5b-1413\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11692779604,
+              "etag": "\"dc5096022426a90ac54f2282d5dc64ee-1394\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12253810051,
+              "etag": "\"5ca8d1cefc00642be8204877e072f06f-1461\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 26117448514,
+              "etag": "\"49ea6c5e13d787334e3f6af7946057a5-3114\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11850869532,
+              "etag": "\"773ab68012a494ba1854c91627bfecfe-1413\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11691927496,
+              "etag": "\"501407b2e336461ffbb0dda56fabe6ab-1394\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12250148340,
+              "etag": "\"e31183d1dbda0c8f08edca88779dcf6c-1461\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 26113565968,
+              "etag": "\"d20f82c876a8932ab5115946a87b3d0e-3113\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11852461441,
+              "etag": "\"2ff0345e5eec0c0b32ea923ec2368ec5-1413\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11688215158,
+              "etag": "\"820afb3dd2dbd217313b58670a1bfeb7-1394\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12250074149,
+              "etag": "\"2ae34eea4c7075f34ad9a25937f59c28-1461\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 26112785080,
+              "etag": "\"045308c044d2a683588db45882caef43-3113\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11851688337,
+              "etag": "\"a6775a100b2623f8c56ae6dc552998f9-1413\""
+            },
+            {
+              "key": "stofs_2d_glo.20241130/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11687410852,
+              "etag": "\"8f85425da8c0bdd0d24df80db97cde28-1394\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_dana_20241024_odisha",
+      "storm_name": "Dana",
+      "date_str": "20241024",
+      "patch_id": "odisha_ind",
+      "center_lat": 20.0,
+      "center_lon": 86.0,
+      "category_note": "Odisha / Dhamra landfall peak surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5260,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12312980671,
+              "etag": "\"9f8ec77fbead7eb07ea855f018301a0c-1468\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 26180388970,
+              "etag": "\"395947d5c275170123722cd1859ced05-3121\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11862381448,
+              "etag": "\"1c89dbcc2302050ef36fc30362b88ce6-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11768315900,
+              "etag": "\"e6d3a0ba24e5c1154c92f89dfbc9efae-1403\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12314039016,
+              "etag": "\"6afbbc5ca31cb1654a8e9c3995cd70f9-1468\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 26179137521,
+              "etag": "\"9a867fc141e245552c461e43f971d3b7-3121\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11864531181,
+              "etag": "\"e3eb3d18244c9cf305c40d3cbeb8a68b-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11769186265,
+              "etag": "\"8844df22a7d49090905cd46f8ebeb010-1403\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12313676731,
+              "etag": "\"ae897c7a3884f5ff8b8d1eb136ce7ebf-1468\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 26178360750,
+              "etag": "\"0d84d05e3b219ce6cfe1d2f07d13f021-3121\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11865627276,
+              "etag": "\"24d71a77745edee8b1274d803f64e60b-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11769207875,
+              "etag": "\"d565acd6dd746d7cffd9b8fb1040bedc-1403\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12314047149,
+              "etag": "\"0bc49f5fc824b90448acc7a50760bbd2-1468\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 26178574960,
+              "etag": "\"cc8b54ec9153be83e53a65b326383c97-3121\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11867975336,
+              "etag": "\"b8cbf87997eadb556e65946f55de4abf-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20241024/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11768129022,
+              "etag": "\"d431ab0a1ae57a41fb4171b86d84cf86-1403\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_remal_20240526_sundarbans",
+      "storm_name": "Remal",
+      "date_str": "20240526",
+      "patch_id": "sundarbans_bgd",
+      "center_lat": 21.8,
+      "center_lon": 89.2,
+      "category_note": "Northern Bay of Bengal funnel macro-tidal surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5260,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12174247372,
+              "etag": "\"225440af73c1a88f43d6930ee3861e22-1452\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 25887331669,
+              "etag": "\"41674ad92585f9ecf6ca679229c28926-3087\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11854472213,
+              "etag": "\"f707153cbca383571df345cae1799a98-1414\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11743518278,
+              "etag": "\"c2d36c480711d0b585af41c96d13f9eb-1400\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12175624629,
+              "etag": "\"b3b33dd3ce8ccb17690f227cdd5b0330-1452\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 25887836298,
+              "etag": "\"cdd3b77e0bd0d5691b60488552a857a3-3087\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11855154724,
+              "etag": "\"8a69c20759c605b13486695394b1c4dc-1414\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11746422059,
+              "etag": "\"f411feb6b01cf031af9bb6b917af41b0-1401\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12175757987,
+              "etag": "\"4ae77cd1e8773a53c2c5c9b9c9e20cfe-1452\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 25888315810,
+              "etag": "\"2a11dc3bb7abe9f02e3b5eedbfe0d704-3087\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11855930599,
+              "etag": "\"e5db46157b77a30b3babc32fad9698c3-1414\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11747213933,
+              "etag": "\"91558f11fa5435eb8f81baa7b089b3d5-1401\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12178348878,
+              "etag": "\"d070566f5dca49595bad09e27980fc5e-1452\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 25889627933,
+              "etag": "\"877a6f3bd186e902e5bf1df293d0bb9c-3087\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11858311335,
+              "etag": "\"8dd91c04993d4764c04e2d5a57340f49-1414\""
+            },
+            {
+              "key": "stofs_2d_glo.20240526/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11747693358,
+              "etag": "\"c7fea5aef2c908c5ca2b06a494fe596c-1401\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_michaung_20231204_andhra",
+      "storm_name": "Michaung",
+      "date_str": "20231204",
+      "patch_id": "nellore_ap_ind",
+      "center_lat": 15.2,
+      "center_lon": 80.3,
+      "category_note": "Western Bay of Bengal east-facing coast surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5256,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12223246864,
+              "etag": "\"a8878d148b5ccd5daf2f226237e696a2-1458\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 25960257429,
+              "etag": "\"f4284875e15adb3dd418c537945fc301-3095\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11831830279,
+              "etag": "\"061d31d483359cdb2b6dd4188c45d338-1411\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11734891847,
+              "etag": "\"e8a8e6c0c6ade61f872cc5240e180bea-1399\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12223497877,
+              "etag": "\"123361b43bf20b2a1776338fedc5cc6a-1458\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 25958156825,
+              "etag": "\"887e55bfaa82506fd74348597f1d2a40-3095\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11833434369,
+              "etag": "\"ce067da07f8b34999bb490fbe9cf7aef-1411\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11733132532,
+              "etag": "\"ce17be9ed583f880fe625c7843f6673a-1399\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12218713435,
+              "etag": "\"37245ee96aa811bbb75fd8e7f15e52c3-1457\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 25952146301,
+              "etag": "\"21d5c6c5ff3bd4603ac34ef8a4d26dd3-3094\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11834658488,
+              "etag": "\"7404657f3286eb54ea06c57eb8feda3d-1411\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11730715680,
+              "etag": "\"827981815af41adbf5446d42d680e955-1399\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12217184016,
+              "etag": "\"aff2ff184ee07ad0352b1591d795c3d3-1457\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 25950054591,
+              "etag": "\"0cba4a8a41a0333a1968be34b6628032-3094\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11836357429,
+              "etag": "\"e0ba18e48be1fb2176a8dde2f70b6682-1412\""
+            },
+            {
+              "key": "stofs_2d_glo.20231204/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11728347700,
+              "etag": "\"7e888cdf2d9f3eddc0b391a31deeb232-1399\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_midhili_20231117_barisal",
+      "storm_name": "Midhili",
+      "date_str": "20231117",
+      "patch_id": "barisal_meghna_bgd",
+      "center_lat": 21.9,
+      "center_lon": 90.2,
+      "category_note": "Cyclonic Storm Meghna estuary macro-tidal surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5256,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12243429189,
+              "etag": "\"4f11da1f6c382b95edd4f9740b03068a-1460\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 26028208159,
+              "etag": "\"0e162421bace7dd6d544766d06b08e6f-3103\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11863963692,
+              "etag": "\"0ade6e42895ed7e12fb528e11495e508-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11751673336,
+              "etag": "\"039275b5a8dbc9c1de0554629a326d99-1401\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12248684682,
+              "etag": "\"7a49f64499dd50347faf21e9ecbb00d2-1461\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 26044447799,
+              "etag": "\"c75017d4c52445a702d3310a03104b00-3105\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11866811536,
+              "etag": "\"97075585e77060330286b44e5879b139-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11760315074,
+              "etag": "\"89bccf57d0e882dd8cfd414de33b2f90-1402\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12247000198,
+              "etag": "\"7f571d111cf8af27cff865ea83af80e1-1460\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 26043460559,
+              "etag": "\"1a8c1e25d8e3c8c2aa5fb5f4ea813459-3105\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11868788801,
+              "etag": "\"54b8b53959cc6a8e91a4a14dabd4e8b3-1415\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11761455601,
+              "etag": "\"0ee7401110af587e2e19b00a7333a84b-1403\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12249708076,
+              "etag": "\"e4d7697edc7be176eceee86beeebc643-1461\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 26046803840,
+              "etag": "\"3eb55b397867229b312a6df192871175-3106\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11870156851,
+              "etag": "\"5c88f9d3664a9b791fdbd225282b37f2-1416\""
+            },
+            {
+              "key": "stofs_2d_glo.20231117/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11765960362,
+              "etag": "\"ec4455594daafaea9808e171510c9b25-1403\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_hamoon_20231024_chittagong",
+      "storm_name": "Hamoon",
+      "date_str": "20231024",
+      "patch_id": "chittagong_coxs_bgd",
+      "center_lat": 21.8,
+      "center_lon": 91.9,
+      "category_note": "Very Severe Cyclonic Storm eastern BoB surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5256,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12221145255,
+              "etag": "\"3653125ec4f7340ffa8593a3f04bf9c9-1457\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 25959959033,
+              "etag": "\"be193b39dc0ad2f0d16f1053536db4f6-3095\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11905677818,
+              "etag": "\"f6fcf8ad92c681aa3fbf46e0af48627a-1420\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11741126521,
+              "etag": "\"d91bdaae576bb83065fe57dbb7e84141-1400\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12221719393,
+              "etag": "\"57a269ff106e32df38f6d0f3a4ad4c38-1457\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 25952521383,
+              "etag": "\"b9bb4b72f06f2c343ed6c562982444a1-3094\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11907129309,
+              "etag": "\"7f890b2ecc48c57aab79df2932c95d73-1420\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11742871056,
+              "etag": "\"51bbf9049ae5ce0edde3a6e0ef9474d2-1400\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12219462178,
+              "etag": "\"685f0cf3b300682e39f33725c69ceb40-1457\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 25955740874,
+              "etag": "\"0875a303c6e3c02e19e8c631f2ce5ef2-3095\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11906997545,
+              "etag": "\"cf0ed3c3a1f27470bfa7a45ee68e1ded-1420\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11740866021,
+              "etag": "\"363d7f790eb02ae4cb27992b20122579-1400\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12221688295,
+              "etag": "\"1951da2f99c3e656c8a583b96df84a7d-1457\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 25959577247,
+              "etag": "\"c92f81c30543dcd298107bb4603a0e98-3095\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11906383920,
+              "etag": "\"4c3abe1cd39b39c99ea612e38ea20775-1420\""
+            },
+            {
+              "key": "stofs_2d_glo.20231024/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11741126789,
+              "etag": "\"563dcbf3879cf88ab920d29bcab5c064-1400\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_mocha_20230514_rakhine",
+      "storm_name": "Mocha",
+      "date_str": "20230514",
+      "patch_id": "sittwe_rakhine_mmr",
+      "center_lat": 20.1,
+      "center_lon": 92.9,
+      "category_note": "Cat-5 Eastern Bay of Bengal west-facing coast surge",
+      "s3_verified": true,
+      "s3_prefix_found": "stofs_2d_glo.",
+      "has_cwl": true,
+      "has_cwl_vel": true,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5256,
+          "fields": [
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t00z.fields.cwl.nc",
+              "bytes": 12178672598,
+              "etag": "\"eb243272a9a046a97ad68cfc3f7d3094-1452\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+              "bytes": 25879502885,
+              "etag": "\"fb6c24533c07bfb472983385c451f6b2-3086\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t00z.fields.htp.nc",
+              "bytes": 11893321041,
+              "etag": "\"b52e970f1e88cb206b19cf1ffb644e07-1418\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t00z.fields.swl.nc",
+              "bytes": 11732192009,
+              "etag": "\"373d56ad6c5f5cd570d375c3d6d953a6-1399\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t06z.fields.cwl.nc",
+              "bytes": 12178762363,
+              "etag": "\"a185af892d45e26c57a96791cd88d252-1452\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t06z.fields.cwl.vel.nc",
+              "bytes": 25879945513,
+              "etag": "\"b8a26b70cd1ddef8a6c410447a402d65-3086\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t06z.fields.htp.nc",
+              "bytes": 11892611869,
+              "etag": "\"88c93125e180e1925c526a7da78c76e6-1418\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t06z.fields.swl.nc",
+              "bytes": 11730621074,
+              "etag": "\"224b07cdaf651708ec209fc390bc953c-1399\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t12z.fields.cwl.nc",
+              "bytes": 12181107052,
+              "etag": "\"5099a0f9c05264930f9c384f80efa328-1453\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+              "bytes": 25883967553,
+              "etag": "\"15e8f7b777da86d26b9cfc35c87f3d6d-3086\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t12z.fields.htp.nc",
+              "bytes": 11892872691,
+              "etag": "\"4787a153e6fcc217f090a327ee151c73-1418\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t12z.fields.swl.nc",
+              "bytes": 11730889577,
+              "etag": "\"983b73b4d6c92bc1af66068508e0e731-1399\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t18z.fields.cwl.nc",
+              "bytes": 12180768795,
+              "etag": "\"b56e5f747936c3d1947c3b6af6ac3cf5-1453\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t18z.fields.cwl.vel.nc",
+              "bytes": 25886938007,
+              "etag": "\"b9a228feba62847d8e76b52b2fbf4e3e-3086\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t18z.fields.htp.nc",
+              "bytes": 11892981178,
+              "etag": "\"acbdfe251765fc187f7e51b88690efbc-1418\""
+            },
+            {
+              "key": "stofs_2d_glo.20230514/stofs_2d_glo.t18z.fields.swl.nc",
+              "bytes": 11730575588,
+              "etag": "\"432e3bbe581c9cc9ff90ae36e9302b11-1399\""
+            }
+          ],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    },
+    {
+      "event_id": "NI_sitrang_20221024_barisal",
+      "storm_name": "Sitrang",
+      "date_str": "20221024",
+      "patch_id": "tinkona_barisal_bgd",
+      "center_lat": 22.0,
+      "center_lon": 90.4,
+      "category_note": "Cyclonic Storm northern Bay of Bengal funnel surge",
+      "s3_verified": true,
+      "s3_prefix_found": "estofs.",
+      "has_cwl": true,
+      "has_cwl_vel": false,
+      "has_htp": true,
+      "has_swl": true,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        },
+        "estofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 5223,
+          "fields": [
+            {
+              "key": "estofs.20221024/estofs.t00z.fields.cwl.nc",
+              "bytes": 7925366668,
+              "etag": "\"032739f142ca71b145f87d597cedf276-945\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t00z.fields.cwl.vel.forecast.nc",
+              "bytes": 16393963896,
+              "etag": "\"4d8aeca41bd0e901cd1be5f25099cb2b-1955\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t00z.fields.cwl.vel.nowcast.nc",
+              "bytes": 772557047,
+              "etag": "\"d9bcc233f67f3ca1b273b874fc8fede8-93\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t00z.fields.htp.nc",
+              "bytes": 7361718849,
+              "etag": "\"4f1528fcf379b12599f4be42d715489e-878\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t00z.fields.swl.nc",
+              "bytes": 7486247353,
+              "etag": "\"97e1d812624afd5fa85ed1925f07e603-893\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t06z.fields.cwl.nc",
+              "bytes": 7918521549,
+              "etag": "\"876a9fc1d61a0fa7dabb5e21803a5190-944\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t06z.fields.cwl.vel.forecast.nc",
+              "bytes": 16384100804,
+              "etag": "\"f69de832609b32a530d32a70d9fb10d2-1954\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t06z.fields.cwl.vel.nowcast.nc",
+              "bytes": 774999028,
+              "etag": "\"86577bd0236aba833733b3c0269a5e4a-93\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t06z.fields.htp.nc",
+              "bytes": 7360113817,
+              "etag": "\"7aae8ddb348e347782a2a9dd3e370def-878\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t06z.fields.swl.nc",
+              "bytes": 7478820975,
+              "etag": "\"42b18066265f806734ca5cdc4d79f027-892\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t12z.fields.cwl.nc",
+              "bytes": 7933035068,
+              "etag": "\"3eaab4dab75e0ac0d16198c4650eb9bb-946\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t12z.fields.cwl.vel.forecast.nc",
+              "bytes": 16415171659,
+              "etag": "\"3a15a877a068c042680847fda8ef0d1f-1957\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t12z.fields.cwl.vel.nowcast.nc",
+              "bytes": 773841431,
+              "etag": "\"ed43366f6dfbcd2dffdaebd2338a5f1a-93\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t12z.fields.htp.nc",
+              "bytes": 7359229054,
+              "etag": "\"09afa3b064b8aac167fdcf9183927407-878\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t12z.fields.swl.nc",
+              "bytes": 7483436482,
+              "etag": "\"953d69a8c0dad9351a2e87df249d03ed-893\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t18z.fields.cwl.nc",
+              "bytes": 7926787525,
+              "etag": "\"c121b3f2b48aa9ada3de9ca3c8884231-945\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t18z.fields.cwl.vel.forecast.nc",
+              "bytes": 16407637911,
+              "etag": "\"cddd30ab5c3764f7a6aa22d0761fa4a1-1956\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t18z.fields.cwl.vel.nowcast.nc",
+              "bytes": 776433577,
+              "etag": "\"714172e6b526b0139c1bc54a7e7fdbdf-93\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t18z.fields.htp.nc",
+              "bytes": 7357769962,
+              "etag": "\"70239fde1674393a84f6a34268d69aac-878\""
+            },
+            {
+              "key": "estofs.20221024/estofs.t18z.fields.swl.nc",
+              "bytes": 7476003942,
+              "etag": "\"38e752ea0f63d2ca7ec878869a7cebb3-892\""
+            }
+          ],
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "keys": 0,
+          "fields": [],
+          "error": null
+        }
+      },
+      "status": "listed_only"
+    }
+  ],
+  "scope": "Public listing only. Verification here means CWL key listed, not data acquisition or content validation."
+}

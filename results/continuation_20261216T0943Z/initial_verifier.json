@@ -1,0 +1,243 @@
+{
+  "generated_utc": "2026-12-16T09:43:34.449078+00:00",
+  "pilot_basin": "NI_Bay_of_Bengal",
+  "num_candidate_cyclones": 8,
+  "num_s3_verified": 0,
+  "sandbox_network_egress_blocked": true,
+  "endpoints": {
+    "open_meteo_era5": {
+      "http_status": null,
+      "reachable": false,
+      "error": "ConnectionError: HTTPSConnectionPool(host='archive-api.open-meteo.com', port=443): Max retries exceeded with url: /v1/era5?latitude=20.0&longitude=86.0&start_date=2024-10-24&end_date=2024-10-24&hourly=wind_speed_10m,wind_direction_10m,pressure_msl (Caused by NameResolutionError(\"HTTPSConnection(host='archive-api.open-meteo.com', port=443): Failed to resolve 'archive-api.open-meteo.com' ([Errno -2] Name or service not known)\"))"
+    },
+    "noaa_erddap_etopo2022": {
+      "http_status": null,
+      "reachable": false,
+      "error": "ConnectionError: HTTPSConnectionPool(host='coastwatch.pfeg.noaa.gov', port=443): Max retries exceeded with url: /erddap/info/ETOPO_2022_v1_60s/index.json (Caused by NameResolutionError(\"HTTPSConnection(host='coastwatch.pfeg.noaa.gov', port=443): Failed to resolve 'coastwatch.pfeg.noaa.gov' ([Errno -2] Name or service not known)\"))"
+    }
+  },
+  "candidate_cyclones": [
+    {
+      "event_id": "NI_fengal_20241130_puducherry",
+      "storm_name": "Fengal",
+      "date_str": "20241130",
+      "patch_id": "puducherry_tn_ind",
+      "center_lat": 12.0,
+      "center_lon": 80.0,
+      "category_note": "Cyclonic Storm Coromandel / Puducherry shelf surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20241130/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20241130/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_dana_20241024_odisha",
+      "storm_name": "Dana",
+      "date_str": "20241024",
+      "patch_id": "odisha_ind",
+      "center_lat": 20.0,
+      "center_lon": 86.0,
+      "category_note": "Odisha / Dhamra landfall peak surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20241024/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20241024/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_remal_20240526_sundarbans",
+      "storm_name": "Remal",
+      "date_str": "20240526",
+      "patch_id": "sundarbans_bgd",
+      "center_lat": 21.8,
+      "center_lon": 89.2,
+      "category_note": "Northern Bay of Bengal funnel macro-tidal surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20240526/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20240526/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_michaung_20231204_andhra",
+      "storm_name": "Michaung",
+      "date_str": "20231204",
+      "patch_id": "nellore_ap_ind",
+      "center_lat": 15.2,
+      "center_lon": 80.3,
+      "category_note": "Western Bay of Bengal east-facing coast surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20231204/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20231204/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_midhili_20231117_barisal",
+      "storm_name": "Midhili",
+      "date_str": "20231117",
+      "patch_id": "barisal_meghna_bgd",
+      "center_lat": 21.9,
+      "center_lon": 90.2,
+      "category_note": "Cyclonic Storm Meghna estuary macro-tidal surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20231117/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20231117/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_hamoon_20231024_chittagong",
+      "storm_name": "Hamoon",
+      "date_str": "20231024",
+      "patch_id": "chittagong_coxs_bgd",
+      "center_lat": 21.8,
+      "center_lon": 91.9,
+      "category_note": "Very Severe Cyclonic Storm eastern BoB surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20231024/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20231024/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_mocha_20230514_rakhine",
+      "storm_name": "Mocha",
+      "date_str": "20230514",
+      "patch_id": "sittwe_rakhine_mmr",
+      "center_lat": 20.1,
+      "center_lon": 92.9,
+      "category_note": "Cat-5 Eastern Bay of Bengal west-facing coast surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20230514/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20230514/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    },
+    {
+      "event_id": "NI_sitrang_20221024_barisal",
+      "storm_name": "Sitrang",
+      "date_str": "20221024",
+      "patch_id": "tinkona_barisal_bgd",
+      "center_lat": 22.0,
+      "center_lon": 90.4,
+      "category_note": "Cyclonic Storm northern Bay of Bengal funnel surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=stofs_2d_glo.20221024/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        },
+        "gestofs.": {
+          "http_status": null,
+          "reachable": false,
+          "error": "ConnectionError: HTTPSConnectionPool(host='s3.us-east-1.amazonaws.com', port=443): Max retries exceeded with url: /noaa-gestofs-pds?list-type=2&prefix=gestofs.20221024/&max-keys=50 (Caused by NameResolutionError(\"HTTPSConnection(host='s3.us-east-1.amazonaws.com', port=443): Failed to resolve 's3.us-east-1.amazonaws.com' ([Errno -2] Name or service not known)\"))"
+        }
+      }
+    }
+  ],
+  "host_execution_commands": [
+    "python3 ai_engine/ingestion/batch_orchestrator.py --basins NI --workers 2",
+    "python3 ai_engine/ingestion/gee_ingestion.py",
+    "python3 ai_engine/processing/mesh_interpolator.py",
+    "python3 ai_engine/ingestion/hf_archive.py status"
+  ]
+}

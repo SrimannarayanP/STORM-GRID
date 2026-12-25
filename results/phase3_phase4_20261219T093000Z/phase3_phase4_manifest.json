@@ -1,0 +1,324 @@
+{
+  "generated_utc": "2026-12-19T12:03:37.271410+00:00",
+  "ckpt_root": "ai_engine/checkpoints/phase3_phase4_20261219T093000Z",
+  "tensor_dir": "ai_engine/data/bob_cyclone_tensors",
+  "hours": 24,
+  "first_origin": 36,
+  "seed": 42,
+  "peak_test_origin": {
+    "event_id": "NI_mocha_20230514_rakhine",
+    "file": "structured_surge_NI_mocha_20230514_rakhine.nc",
+    "start_t": 40
+  },
+  "environment": {
+    "repo_root": "/home/sriman/cyclone-forecaster",
+    "git_remote_origin": "https://github.com/SrimannarayanP/STORM-GRID.git",
+    "git_head_commit": "3d6cc12d530fd555ff73dfcad25705569a9e8cbf",
+    "git_status": "## master...origin/master\n M .gitignore\n M ai_engine/config.py\n M ai_engine/eval_rollout.py\n M ai_engine/ingestion/batch_orchestrator.py\n M ai_engine/ingestion/gee_ingestion.py\n M ai_engine/ingestion/global_catalog.py\n M ai_engine/ingestion/hf_archive.py\n M ai_engine/models/surge_dataset.py\n M ai_engine/models/surge_unet.py\n M ai_engine/predict_global.py\n M ai_engine/processing/mesh_interpolator.py\n M ai_engine/train.py\n?? ai_engine/audit_saved_rows.py\n?? ai_engine/benchmark_eval.py\n?? ai_engine/ingestion/bob_cyclone_ingest.py\n?? ai_engine/ingestion/bob_sample.py\n?? ai_engine/ingestion/check_bob_fields.py\n?? ai_engine/ingestion/pilot_grid.py\n?? ai_engine/ingestion/verify_bob_pilot_sources.py\n?? ai_engine/models/harmonics.py\n?? ai_engine/odisha_audit.py\n?? ai_engine/phase1_phase2_eval.py\n?? ai_engine/phase3_phase4_eval.py\n?? ai_engine/phase3_phase4_runner.py\n?? ai_engine/storm_experiments.py\n?? ai_engine/tests/smoke_modes.py\n?? ai_engine/tests/test_eval_benchmark.py\n?? ai_engine/tests/test_phase3_phase4.py\n?? ai_engine/tests/test_storm_continuation.py\n?? results/",
+    "git_diff_stat": ".gitignore                                |   2 +-\n ai_engine/config.py                       |   2 +\n ai_engine/eval_rollout.py                 |  47 ++++-\n ai_engine/ingestion/batch_orchestrator.py | 159 +++++++++-----\n ai_engine/ingestion/gee_ingestion.py      |  46 ++--\n ai_engine/ingestion/global_catalog.py     | 237 ++++++++++++++++++++-\n ai_engine/ingestion/hf_archive.py         | 175 ++++++++++++++--\n ai_engine/models/surge_dataset.py         |  38 ++--\n ai_engine/models/surge_unet.py            |  56 ++++-\n ai_engine/predict_global.py               |  10 +-\n ai_engine/processing/mesh_interpolator.py | 295 +++++++++++++++++++-------\n ai_engine/train.py                        | 338 +++++++++++++++++++++++++-----\n 12 files changed, 1153 insertions(+), 252 deletions(-)",
+    "python_version": "3.14.4",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "pytorch_version": "2.14.1+cu130",
+    "hardware": {
+      "cuda_available": true,
+      "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "total_vram_mib": 6140.5,
+      "bf16_supported": true
+    }
+  },
+  "split_meta": {
+    "canonical_groups": {
+      "NI_fengal_2024": [
+        "structured_surge_NI_fengal_20241130_puducherry.nc"
+      ],
+      "NI_hamoon_2023": [
+        "structured_surge_NI_hamoon_20231024_chittagong.nc"
+      ],
+      "NI_michaung_2023": [
+        "structured_surge_NI_michaung_20231204_andhra.nc"
+      ],
+      "NI_midhili_2023": [
+        "structured_surge_NI_midhili_20231117_barisal.nc"
+      ],
+      "NI_mocha_2023": [
+        "structured_surge_NI_mocha_20230514_rakhine.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_fengal_2024",
+      "NI_hamoon_2023",
+      "NI_michaung_2023"
+    ],
+    "val_ids": [
+      "NI_midhili_2023"
+    ],
+    "test_ids": [
+      "NI_mocha_2023"
+    ],
+    "unresolved_files": []
+  },
+  "split_overlap_audit": {
+    "records": [
+      {
+        "file": "structured_surge_NI_fengal_20241130_puducherry.nc",
+        "raw_stem": "NI_fengal_20241130_puducherry",
+        "catalog_event_id": "NI_fengal_20241130_puducherry",
+        "canonical_storm_id": "NI_fengal_2024",
+        "patch_id": "puducherry_tn_ind",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "train"
+      },
+      {
+        "file": "structured_surge_NI_hamoon_20231024_chittagong.nc",
+        "raw_stem": "NI_hamoon_20231024_chittagong",
+        "catalog_event_id": "NI_hamoon_20231024_chittagong",
+        "canonical_storm_id": "NI_hamoon_2023",
+        "patch_id": "chittagong_coxs_bgd",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "train"
+      },
+      {
+        "file": "structured_surge_NI_michaung_20231204_andhra.nc",
+        "raw_stem": "NI_michaung_20231204_andhra",
+        "catalog_event_id": "NI_michaung_20231204_andhra",
+        "canonical_storm_id": "NI_michaung_2023",
+        "patch_id": "nellore_ap_ind",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "train"
+      },
+      {
+        "file": "structured_surge_NI_midhili_20231117_barisal.nc",
+        "raw_stem": "NI_midhili_20231117_barisal",
+        "catalog_event_id": "NI_midhili_20231117_barisal",
+        "canonical_storm_id": "NI_midhili_2023",
+        "patch_id": "barisal_meghna_bgd",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "val"
+      },
+      {
+        "file": "structured_surge_NI_mocha_20230514_rakhine.nc",
+        "raw_stem": "NI_mocha_20230514_rakhine",
+        "catalog_event_id": "NI_mocha_20230514_rakhine",
+        "canonical_storm_id": "NI_mocha_2023",
+        "patch_id": "sittwe_rakhine_mmr",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "test"
+      }
+    ],
+    "overlapping_canonical_storms": [],
+    "overlap_train_val": [],
+    "overlap_train_test": [],
+    "overlap_val_test": [],
+    "overlapping_patches_train_val": [],
+    "overlapping_patches_train_test": [],
+    "overlapping_patches_val_test": [],
+    "alias_collisions": [],
+    "unresolved_files": [],
+    "has_storm_leakage": false
+  },
+  "tensor_sha256": {
+    "structured_surge_NI_fengal_20241130_puducherry.nc": "a7b9ac90b5e66a9fdde780daf29977b2b272337d39ad2fa4baa246d01b0eda1e",
+    "structured_surge_NI_hamoon_20231024_chittagong.nc": "6dc6baa5489704cba7c34ba4b00b4b2b481c32dfd09e58566309c0fd59843638",
+    "structured_surge_NI_michaung_20231204_andhra.nc": "72a68ac2196820d054d463671faccac524e0db010166ef616845fc4eee6e631b",
+    "structured_surge_NI_midhili_20231117_barisal.nc": "c7cfd0e7dd4fb2e3971269c111f87041116012e2165d4123e19f91c444cd6a87",
+    "structured_surge_NI_mocha_20230514_rakhine.nc": "b92a6cda481689cb1ac39248df763f3cea2486146839395f768eee197999794b"
+  },
+  "arm_audits": {
+    "A_data_no_rollout": {
+      "checkpoint_path": "ai_engine/checkpoints/phase3_phase4_20261219T093000Z/A_data_no_rollout/global_surge_unet_best.pt",
+      "sha256": "64ad294117a99c15c5cacb9245aab5beed331966eb55d38362b8183f0308c31b",
+      "param_count": 7093315,
+      "in_conv_shape": [
+        64,
+        19,
+        3,
+        3
+      ],
+      "weight_mode": "strict_native",
+      "untrained_zero_padded_params": 0,
+      "training_windows": 75,
+      "validation_windows": 25,
+      "config": {
+        "pde_weight": 0.0,
+        "enable_pushforward": false,
+        "config_id": "A_data_no_rollout",
+        "model": {
+          "version": 1,
+          "mode": "direct",
+          "dt_seconds": 300.0,
+          "substeps": 12,
+          "scales": [
+            8000.0,
+            85.0,
+            12000.0,
+            12.0,
+            5.0
+          ],
+          "periods": [
+            12.4206012,
+            12.0,
+            23.9344696,
+            25.8193417
+          ],
+          "min_history_hours": 0
+        },
+        "matched_history": true
+      },
+      "best_val_12h_loss": 0.0003935928812447
+    },
+    "B_pinn_no_rollout": {
+      "checkpoint_path": "ai_engine/checkpoints/phase3_phase4_20261219T093000Z/B_pinn_no_rollout/global_surge_unet_best.pt",
+      "sha256": "93e33535c2f817f2e55fc272801e803a8389a25c8f652abc710d8bced5f83fd3",
+      "param_count": 7093315,
+      "in_conv_shape": [
+        64,
+        19,
+        3,
+        3
+      ],
+      "weight_mode": "strict_native",
+      "untrained_zero_padded_params": 0,
+      "training_windows": 75,
+      "validation_windows": 25,
+      "config": {
+        "pde_weight": 0.01,
+        "enable_pushforward": false,
+        "config_id": "B_pinn_no_rollout",
+        "model": {
+          "version": 1,
+          "mode": "direct",
+          "dt_seconds": 300.0,
+          "substeps": 12,
+          "scales": [
+            8000.0,
+            85.0,
+            12000.0,
+            12.0,
+            5.0
+          ],
+          "periods": [
+            12.4206012,
+            12.0,
+            23.9344696,
+            25.8193417
+          ],
+          "min_history_hours": 0
+        },
+        "matched_history": true
+      },
+      "best_val_12h_loss": 0.0003888071246015
+    },
+    "C_data_pushforward": {
+      "checkpoint_path": "ai_engine/checkpoints/phase3_phase4_20261219T093000Z/C_data_pushforward/global_surge_unet_best.pt",
+      "sha256": "34e64925212268486a38b8d70711461d3dd56062bfecf3bebe590aba6aa1fd5b",
+      "param_count": 7093315,
+      "in_conv_shape": [
+        64,
+        19,
+        3,
+        3
+      ],
+      "weight_mode": "strict_native",
+      "untrained_zero_padded_params": 0,
+      "training_windows": 75,
+      "validation_windows": 25,
+      "config": {
+        "pde_weight": 0.0,
+        "enable_pushforward": true,
+        "config_id": "C_data_pushforward",
+        "model": {
+          "version": 1,
+          "mode": "direct",
+          "dt_seconds": 300.0,
+          "substeps": 12,
+          "scales": [
+            8000.0,
+            85.0,
+            12000.0,
+            12.0,
+            5.0
+          ],
+          "periods": [
+            12.4206012,
+            12.0,
+            23.9344696,
+            25.8193417
+          ],
+          "min_history_hours": 0
+        },
+        "matched_history": true
+      },
+      "best_val_12h_loss": 0.0010631568192575
+    },
+    "D_pinn_pushforward": {
+      "checkpoint_path": "ai_engine/checkpoints/phase3_phase4_20261219T093000Z/D_pinn_pushforward/global_surge_unet_best.pt",
+      "sha256": "34341481bddf986873fe16a4d9a95d8b1ed1ba3753b72b06394bda4a494258dc",
+      "param_count": 7093315,
+      "in_conv_shape": [
+        64,
+        19,
+        3,
+        3
+      ],
+      "weight_mode": "strict_native",
+      "untrained_zero_padded_params": 0,
+      "training_windows": 75,
+      "validation_windows": 25,
+      "config": {
+        "pde_weight": 0.01,
+        "enable_pushforward": true,
+        "config_id": "D_pinn_pushforward",
+        "model": {
+          "version": 1,
+          "mode": "direct",
+          "dt_seconds": 300.0,
+          "substeps": 12,
+          "scales": [
+            8000.0,
+            85.0,
+            12000.0,
+            12.0,
+            5.0
+          ],
+          "periods": [
+            12.4206012,
+            12.0,
+            23.9344696,
+            25.8193417
+          ],
+          "min_history_hours": 0
+        },
+        "matched_history": true
+      },
+      "best_val_12h_loss": 0.0013217405380251
+    }
+  },
+  "cli_val_gates": {
+    "A_data_no_rollout": {
+      "returncode": 0,
+      "output_dir": "results/phase3_phase4_20261219T093000Z/cli_val_A_data_no_rollout"
+    },
+    "B_pinn_no_rollout": {
+      "returncode": 0,
+      "output_dir": "results/phase3_phase4_20261219T093000Z/cli_val_B_pinn_no_rollout"
+    },
+    "C_data_pushforward": {
+      "returncode": 0,
+      "output_dir": "results/phase3_phase4_20261219T093000Z/cli_val_C_data_pushforward"
+    },
+    "D_pinn_pushforward": {
+      "returncode": 0,
+      "output_dir": "results/phase3_phase4_20261219T093000Z/cli_val_D_pinn_pushforward"
+    }
+  }
+}

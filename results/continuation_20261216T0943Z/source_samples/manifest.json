@@ -1,0 +1,403 @@
+{
+  "scope": "source samples only",
+  "training_windows": 0,
+  "samples": [
+    {
+      "file": "NI_fengal_20241130_puducherry.nc",
+      "sha256": "d3af2fb64dc39e498028fea9847023e8768f7c94ef3a4d863d4b3a6651a741ef",
+      "keys": {
+        "cwl.nc": "stofs_2d_glo.20241130/stofs_2d_glo.t00z.fields.cwl.nc",
+        "cwl.vel.nc": "stofs_2d_glo.20241130/stofs_2d_glo.t00z.fields.cwl.vel.nc"
+      },
+      "gfs": [
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20241130/00/atmos/gfs.t00z.pgrb2.0p25.f000",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                1000628
+              ],
+              "units": "Pa",
+              "sha256": "84ab583d075c30ddd66300af0219ac29015a241f79f0adf322961f61225d5335"
+            },
+            "wind_u": {
+              "bytes": [
+                422691510,
+                423652397
+              ],
+              "units": "m s**-1",
+              "sha256": "884910927272c7e3a4a8c90f4e5453761c29ee69d059c627e1b0dc2ed292f120"
+            },
+            "wind_v": {
+              "bytes": [
+                423652398,
+                424591261
+              ],
+              "units": "m s**-1",
+              "sha256": "bb582d35f1be48b5d9c021d782f4fdfad55c8d22e8637cf1d648315efaf50158"
+            }
+          }
+        },
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20241130/00/atmos/gfs.t00z.pgrb2.0p25.f001",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                999949
+              ],
+              "units": "Pa",
+              "sha256": "32467d61ec6bc389f34917021f66d208f0532398235b26a19099af39aff7ca25"
+            },
+            "wind_u": {
+              "bytes": [
+                425887394,
+                426847697
+              ],
+              "units": "m s**-1",
+              "sha256": "c7adca73105e38d3caa82f6bda0889ba3e5627261baf05c3c3d04ddcf263a1be"
+            },
+            "wind_v": {
+              "bytes": [
+                426847698,
+                427786050
+              ],
+              "units": "m s**-1",
+              "sha256": "a525a55493ebdaf6f1b73b2c2ebc82965c0a2d05f674b8b1905473ab994e4c45"
+            }
+          }
+        }
+      ],
+      "nodes": 128,
+      "times": [
+        "2024-11-30T00",
+        "2024-11-30T01"
+      ]
+    },
+    {
+      "file": "NI_dana_20241024_odisha.nc",
+      "sha256": "60c06543f9d362cab9fa4864dbd49a6f7d86e41c343a580e3ff91ee572544599",
+      "keys": {
+        "cwl.nc": "stofs_2d_glo.20241024/stofs_2d_glo.t00z.fields.cwl.nc",
+        "cwl.vel.nc": "stofs_2d_glo.20241024/stofs_2d_glo.t00z.fields.cwl.vel.nc"
+      },
+      "gfs": [
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20241024/00/atmos/gfs.t00z.pgrb2.0p25.f000",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                882134
+              ],
+              "units": "Pa",
+              "sha256": "051d7cdbc6fb9e844e66dc917c0152e5d4a04e6cc3d55e04ff52fdb7682df1b9"
+            },
+            "wind_u": {
+              "bytes": [
+                419888453,
+                420858597
+              ],
+              "units": "m s**-1",
+              "sha256": "fdb93e2271d8ddfd88abc99a20d9c607db85f25920e24f3fb840086d3ad06eaa"
+            },
+            "wind_v": {
+              "bytes": [
+                420858598,
+                421807338
+              ],
+              "units": "m s**-1",
+              "sha256": "2e39f20093104fad414ed8da001f7bb78e9b433d7aa746584e6482f2deafedc9"
+            }
+          }
+        },
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20241024/00/atmos/gfs.t00z.pgrb2.0p25.f001",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                878028
+              ],
+              "units": "Pa",
+              "sha256": "e54d9a2e57510f76baeb695123014c3c6653bacd71a3e8a6db683d45b8af579e"
+            },
+            "wind_u": {
+              "bytes": [
+                422318133,
+                423287413
+              ],
+              "units": "m s**-1",
+              "sha256": "19ccd20906b7f4f6e090da3632592cae723dc0f70262613ce4d65df3f9fe3ecc"
+            },
+            "wind_v": {
+              "bytes": [
+                423287414,
+                424235456
+              ],
+              "units": "m s**-1",
+              "sha256": "b310bbbafa1fd4d682bdbf0899de29614209ff6229154f6a2399cccbd5df3e06"
+            }
+          }
+        }
+      ],
+      "nodes": 128,
+      "times": [
+        "2024-10-24T00",
+        "2024-10-24T01"
+      ]
+    },
+    {
+      "file": "NI_remal_20240526_sundarbans.nc",
+      "sha256": "b4462cb195b17fcd682afe30801f5e20998860fd1d3d73c55647d6915cbfa2da",
+      "keys": {
+        "cwl.nc": "stofs_2d_glo.20240526/stofs_2d_glo.t00z.fields.cwl.nc",
+        "cwl.vel.nc": "stofs_2d_glo.20240526/stofs_2d_glo.t00z.fields.cwl.vel.nc"
+      },
+      "gfs": [
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20240526/00/atmos/gfs.t00z.pgrb2.0p25.f000",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                1008345
+              ],
+              "units": "Pa",
+              "sha256": "6070cf77f0a793ab2372e474ec6b6fb7b36699f2c254a36430e6473af4dceaed"
+            },
+            "wind_u": {
+              "bytes": [
+                419511522,
+                420486331
+              ],
+              "units": "m s**-1",
+              "sha256": "e05281831da11d1ebdb1f350da7d0348855cd352981440a665db9dc6b9a3ae5c"
+            },
+            "wind_v": {
+              "bytes": [
+                420486332,
+                421439700
+              ],
+              "units": "m s**-1",
+              "sha256": "cd80c707489ec06b19b89249523c50a3f3819ab2ea07cc58c5f65d13ce01c496"
+            }
+          }
+        },
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20240526/00/atmos/gfs.t00z.pgrb2.0p25.f001",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                1011971
+              ],
+              "units": "Pa",
+              "sha256": "e4f1968d8469f7dd86f9b626b3de402ef7a7956b9b01aa6e851588c1e0f8412c"
+            },
+            "wind_u": {
+              "bytes": [
+                419126567,
+                420100804
+              ],
+              "units": "m s**-1",
+              "sha256": "343999b9dbd4d39db18c8b28fc8224dc6c3bb6a37e8db86b6083c924435a7dd3"
+            },
+            "wind_v": {
+              "bytes": [
+                420100805,
+                421053203
+              ],
+              "units": "m s**-1",
+              "sha256": "d4e31d7c16c27c473989d7fe3b261e13bc4fc8185d39f1446aa3ede59ca8806e"
+            }
+          }
+        }
+      ],
+      "nodes": 128,
+      "times": [
+        "2024-05-26T00",
+        "2024-05-26T01"
+      ]
+    },
+    {
+      "file": "NI_michaung_20231204_andhra.nc",
+      "sha256": "e408977d844bd518a040557293596c2e9af5fdb4365bdc3f69def62434df3c5b",
+      "keys": {
+        "cwl.nc": "stofs_2d_glo.20231204/stofs_2d_glo.t00z.fields.cwl.nc",
+        "cwl.vel.nc": "stofs_2d_glo.20231204/stofs_2d_glo.t00z.fields.cwl.vel.nc"
+      },
+      "gfs": [
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20231204/00/atmos/gfs.t00z.pgrb2.0p25.f000",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                1004092
+              ],
+              "units": "Pa",
+              "sha256": "3b0bd114be5172b76b9968433598b2f3c2fbf239a2fbded268ba0f34d86bd295"
+            },
+            "wind_u": {
+              "bytes": [
+                411511511,
+                412479328
+              ],
+              "units": "m s**-1",
+              "sha256": "89a4b2a8c0f6a9fa7ae06a0ed68e422eb91e6874935f8f934ca46e4d41e7d206"
+            },
+            "wind_v": {
+              "bytes": [
+                412479329,
+                413418442
+              ],
+              "units": "m s**-1",
+              "sha256": "40df30dc6e89b1d6a977cc914d1104ef861d34a80e19682614965eec9a8f37af"
+            }
+          }
+        },
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20231204/00/atmos/gfs.t00z.pgrb2.0p25.f001",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                1000646
+              ],
+              "units": "Pa",
+              "sha256": "ab99e08e1e1aa32a56923fba29aa2327164dc334badcf0db9e9052e3099ec008"
+            },
+            "wind_u": {
+              "bytes": [
+                413383744,
+                414347089
+              ],
+              "units": "m s**-1",
+              "sha256": "a4e2b3444a214b11f3178f6876e7254a55461df6360b435839c6d80476406663"
+            },
+            "wind_v": {
+              "bytes": [
+                414347090,
+                415285654
+              ],
+              "units": "m s**-1",
+              "sha256": "77b88b56ff4e27e733dcb4ef65b0aca5b5e9a7fea20d64aae51b0ed51097f0b9"
+            }
+          }
+        }
+      ],
+      "nodes": 128,
+      "times": [
+        "2023-12-04T00",
+        "2023-12-04T01"
+      ]
+    },
+    {
+      "file": "NI_midhili_20231117_barisal.nc",
+      "sha256": "c033cd60fe46173f8d4814d93354961303397556e017dd8e31b05b9635d12038",
+      "keys": {
+        "cwl.nc": "stofs_2d_glo.20231117/stofs_2d_glo.t00z.fields.cwl.nc",
+        "cwl.vel.nc": "stofs_2d_glo.20231117/stofs_2d_glo.t00z.fields.cwl.vel.nc"
+      },
+      "gfs": [
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20231117/00/atmos/gfs.t00z.pgrb2.0p25.f000",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                992247
+              ],
+              "units": "Pa",
+              "sha256": "a6e17602e8ad4e6f5c7c2880c150dda9b8eaad8e3922afcad82187617f9b9c1a"
+            },
+            "wind_u": {
+              "bytes": [
+                424191725,
+                425152287
+              ],
+              "units": "m s**-1",
+              "sha256": "b50a52d49cac847d090e11bfcabdadcdf17063fd36b4e1dd18a71d1e02e6f942"
+            },
+            "wind_v": {
+              "bytes": [
+                425152288,
+                426095192
+              ],
+              "units": "m s**-1",
+              "sha256": "eff75449e4ed68933f760c18b9ea265f5474a7a4479d05f1694e996f7c6b752f"
+            }
+          }
+        },
+        {
+          "url": "https://s3.us-east-1.amazonaws.com/noaa-gfs-bdp-pds/gfs.20231117/00/atmos/gfs.t00z.pgrb2.0p25.f001",
+          "fields": {
+            "msl": {
+              "bytes": [
+                0,
+                991340
+              ],
+              "units": "Pa",
+              "sha256": "290e6ae62d6e2be386df3c0c5c49e24a373181b20b40d20495227310f2df9907"
+            },
+            "wind_u": {
+              "bytes": [
+                427161364,
+                428125455
+              ],
+              "units": "m s**-1",
+              "sha256": "4adccbbf93b210f634fd20958e1a33239ade212b72d91da8f8b977aff745867a"
+            },
+            "wind_v": {
+              "bytes": [
+                428125456,
+                429063821
+              ],
+              "units": "m s**-1",
+              "sha256": "395edf9a29cc7d1913a415eb884bea2e0a97333140f0d3e9772fae27cf881009"
+            }
+          }
+        }
+      ],
+      "nodes": 128,
+      "times": [
+        "2023-11-17T00",
+        "2023-11-17T01"
+      ]
+    }
+  ],
+  "errors": {},
+  "split": {
+    "canonical_groups": {
+      "NI_dana_2024": [
+        "NI_dana_20241024_odisha.nc"
+      ],
+      "NI_fengal_2024": [
+        "NI_fengal_20241130_puducherry.nc"
+      ],
+      "NI_michaung_2023": [
+        "NI_michaung_20231204_andhra.nc"
+      ],
+      "NI_midhili_2023": [
+        "NI_midhili_20231117_barisal.nc"
+      ],
+      "NI_remal_2024": [
+        "NI_remal_20240526_sundarbans.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_dana_2024",
+      "NI_fengal_2024",
+      "NI_michaung_2023"
+    ],
+    "val_ids": [
+      "NI_midhili_2023"
+    ],
+    "test_ids": [
+      "NI_remal_2024"
+    ],
+    "unresolved_files": []
+  }
+}

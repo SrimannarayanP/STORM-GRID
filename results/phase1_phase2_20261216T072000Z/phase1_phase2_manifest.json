@@ -1,0 +1,109 @@
+{
+  "generated_utc": "2026-12-16T07:40:40.011472+00:00",
+  "environment": {
+    "repo_root": "/home/sriman/cyclone-forecaster",
+    "git_remote_origin": "https://github.com/SrimannarayanP/STORM-GRID.git",
+    "git_head_commit": "3d6cc12d530fd555ff73dfcad25705569a9e8cbf",
+    "git_status": "## master...origin/master\n M .gitignore\n M ai_engine/eval_rollout.py\n M ai_engine/ingestion/batch_orchestrator.py\n M ai_engine/ingestion/global_catalog.py\n M ai_engine/ingestion/hf_archive.py\n M ai_engine/models/surge_dataset.py\n M ai_engine/processing/mesh_interpolator.py\n M ai_engine/train.py\n?? ai_engine/benchmark_eval.py\n?? ai_engine/ingestion/verify_bob_pilot_sources.py\n?? ai_engine/phase1_phase2_eval.py\n?? ai_engine/tests/test_eval_benchmark.py\n?? results.zip\n?? results/",
+    "git_diff_stat": ".gitignore                                |   2 +-\n ai_engine/eval_rollout.py                 |  20 +++\n ai_engine/ingestion/batch_orchestrator.py |  73 +++++++--\n ai_engine/ingestion/global_catalog.py     | 237 +++++++++++++++++++++++++++-\n ai_engine/ingestion/hf_archive.py         | 169 +++++++++++++++++---\n ai_engine/models/surge_dataset.py         |   2 +-\n ai_engine/processing/mesh_interpolator.py | 171 ++++++++++++++++----\n ai_engine/train.py                        | 252 +++++++++++++++++++++++++-----\n 8 files changed, 820 insertions(+), 106 deletions(-)",
+    "python_version": "3.14.4",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "pytorch_version": "2.14.1+cu130",
+    "hardware": {
+      "cuda_available": true,
+      "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "total_vram_mib": 6140.5,
+      "bf16_supported": true
+    }
+  },
+  "checkpoint_audit": {
+    "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt",
+    "name": "surge_unet_weights_epoch_10.pt",
+    "sha256": "399bfbe71ab788510a5d9723f4fbc7a979ea3732f051737bfc1d9ae050da8138",
+    "size_bytes": 28381212,
+    "mtime_utc": "2026-11-03T14:49:15.256441+00:00",
+    "inferred_epoch": 10,
+    "tensor_count": 49,
+    "param_count": 7090435,
+    "dtypes": [
+      "torch.float32"
+    ],
+    "in_conv_shape": [
+      64,
+      14,
+      3,
+      3
+    ],
+    "non_finite_keys": []
+  },
+  "checkpoint_load": {
+    "status": "loaded_adapted",
+    "weight_mode": "adapted_14ch_to_19ch_2880_zero_padded",
+    "checkpoint_name": "surge_unet_weights_epoch_10.pt",
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "shape_mismatches": {
+      "down1.conv.0.weight": {
+        "checkpoint": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "model": [
+          64,
+          19,
+          3,
+          3
+        ]
+      }
+    },
+    "checkpoint_param_count": 7090435,
+    "model_param_count": 7093315,
+    "untrained_zero_padded_params": 2880,
+    "load_description": "adapted-14ch->19ch (surge_unet_weights_epoch_10.pt)"
+  },
+  "split_meta": {
+    "canonical_groups": {
+      "NI_calmtide_2023": [
+        "structured_surge_20230112.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_calmtide_2023"
+    ],
+    "val_ids": [],
+    "test_ids": [],
+    "unresolved_files": []
+  },
+  "eligible_24h_windows": 162,
+  "excluded_shortened_starts": [
+    162,
+    163,
+    164,
+    165,
+    166,
+    167,
+    168,
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185
+  ],
+  "skipped_harmonic_count": 36,
+  "harmonic_eligible_count": 126,
+  "eval_wall_time_s": 821.464582308
+}

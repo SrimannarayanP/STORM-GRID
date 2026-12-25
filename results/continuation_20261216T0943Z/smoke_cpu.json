@@ -1,0 +1,47 @@
+{
+  "scope": "synthetic 16x16 pipeline smoke only",
+  "torch": "2.14.1+cu130",
+  "device": "cpu",
+  "gpu": null,
+  "results": {
+    "direct": {
+      "optimizer_steps": 4,
+      "validation_epochs": 2,
+      "finite": true,
+      "strict_reload": true,
+      "inference_hours": 2,
+      "pde_loss_last": "4.21670e-09"
+    },
+    "residual": {
+      "optimizer_steps": 4,
+      "validation_epochs": 2,
+      "finite": true,
+      "strict_reload": true,
+      "inference_hours": 2,
+      "pde_loss_last": "4.09726e-07"
+    }
+  },
+  "matched_splits": {
+    "canonical_groups": {
+      "NI_alpha_2024": [
+        "structured_surge_NI_alpha_20240101_box.nc"
+      ],
+      "NI_beta_2024": [
+        "structured_surge_NI_beta_20240101_box.nc"
+      ],
+      "NI_gamma_2024": [
+        "structured_surge_NI_gamma_20240101_box.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_alpha_2024"
+    ],
+    "val_ids": [
+      "NI_beta_2024"
+    ],
+    "test_ids": [
+      "NI_gamma_2024"
+    ],
+    "unresolved_files": []
+  }
+}

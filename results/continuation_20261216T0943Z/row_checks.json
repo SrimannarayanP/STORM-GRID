@@ -1,0 +1,38 @@
+{
+  "saved_sha256": "4696f3cc9b98f5674ebaf9e6aee87ce1e7db8d8fcbb86db98879cfdb49309f44",
+  "rows": 3888,
+  "paired_rows": 3024,
+  "static_ocean_cells": 34538,
+  "min_valid": 34264,
+  "max_valid": 34538,
+  "max_persistence_diff_cm": 1.4210854715202004e-14,
+  "max_refit_harmonic_diff_cm": 4.2740033734389726e-11,
+  "cond_35_hours": 30.533816325271072,
+  "max_eligible_condition": 24.55639812321476,
+  "common_target_indices": [
+    24,
+    162
+  ],
+  "paired_common_target_indices": [
+    60,
+    162
+  ],
+  "decreases_at_leads": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "fixed_model_fit": {
+    "intercept_cm": 7.09104285114605,
+    "linear_drift_slope_cm_per_hr": 0.4497300785899433,
+    "m2_periodic_amp_cm": 1.4784910397980322,
+    "k1_periodic_amp_cm": 2.5862203470977962,
+    "fit_r2": 0.9441249883645727
+  },
+  "fixed_linear_only_cm_per_hour": 0.2163453175782689,
+  "pde_loss_range": [
+    2.2948449622065916e-09,
+    1.1029457584281017e-07
+  ]
+}

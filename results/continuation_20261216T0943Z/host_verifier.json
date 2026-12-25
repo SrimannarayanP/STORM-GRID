@@ -1,0 +1,243 @@
+{
+  "generated_utc": "2026-12-16T10:21:52.511249+00:00",
+  "pilot_basin": "NI_Bay_of_Bengal",
+  "num_candidate_cyclones": 8,
+  "num_s3_verified": 0,
+  "sandbox_network_egress_blocked": false,
+  "endpoints": {
+    "open_meteo_era5": {
+      "http_status": 200,
+      "reachable": true,
+      "error": null
+    },
+    "noaa_erddap_etopo2022": {
+      "http_status": null,
+      "reachable": false,
+      "error": "ConnectionError: HTTPSConnectionPool(host='coastwatch.pfeg.noaa.gov', port=443): Max retries exceeded with url: /erddap/info/ETOPO_2022_v1_60s/index.json (Caused by NewConnectionError(\"HTTPSConnection(host='coastwatch.pfeg.noaa.gov', port=443): Failed to establish a new connection: [Errno 101] Network is unreachable\"))"
+    }
+  },
+  "candidate_cyclones": [
+    {
+      "event_id": "NI_fengal_20241130_puducherry",
+      "storm_name": "Fengal",
+      "date_str": "20241130",
+      "patch_id": "puducherry_tn_ind",
+      "center_lat": 12.0,
+      "center_lon": 80.0,
+      "category_note": "Cyclonic Storm Coromandel / Puducherry shelf surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_dana_20241024_odisha",
+      "storm_name": "Dana",
+      "date_str": "20241024",
+      "patch_id": "odisha_ind",
+      "center_lat": 20.0,
+      "center_lon": 86.0,
+      "category_note": "Odisha / Dhamra landfall peak surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_remal_20240526_sundarbans",
+      "storm_name": "Remal",
+      "date_str": "20240526",
+      "patch_id": "sundarbans_bgd",
+      "center_lat": 21.8,
+      "center_lon": 89.2,
+      "category_note": "Northern Bay of Bengal funnel macro-tidal surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_michaung_20231204_andhra",
+      "storm_name": "Michaung",
+      "date_str": "20231204",
+      "patch_id": "nellore_ap_ind",
+      "center_lat": 15.2,
+      "center_lon": 80.3,
+      "category_note": "Western Bay of Bengal east-facing coast surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_midhili_20231117_barisal",
+      "storm_name": "Midhili",
+      "date_str": "20231117",
+      "patch_id": "barisal_meghna_bgd",
+      "center_lat": 21.9,
+      "center_lon": 90.2,
+      "category_note": "Cyclonic Storm Meghna estuary macro-tidal surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_hamoon_20231024_chittagong",
+      "storm_name": "Hamoon",
+      "date_str": "20231024",
+      "patch_id": "chittagong_coxs_bgd",
+      "center_lat": 21.8,
+      "center_lon": 91.9,
+      "category_note": "Very Severe Cyclonic Storm eastern BoB surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_mocha_20230514_rakhine",
+      "storm_name": "Mocha",
+      "date_str": "20230514",
+      "patch_id": "sittwe_rakhine_mmr",
+      "center_lat": 20.1,
+      "center_lon": 92.9,
+      "category_note": "Cat-5 Eastern Bay of Bengal west-facing coast surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    },
+    {
+      "event_id": "NI_sitrang_20221024_barisal",
+      "storm_name": "Sitrang",
+      "date_str": "20221024",
+      "patch_id": "tinkona_barisal_bgd",
+      "center_lat": 22.0,
+      "center_lon": 90.4,
+      "category_note": "Cyclonic Storm northern Bay of Bengal funnel surge",
+      "s3_verified": false,
+      "s3_prefix_found": null,
+      "has_cwl": false,
+      "has_cwl_vel": false,
+      "has_htp": false,
+      "has_swl": false,
+      "s3_probes": {
+        "stofs_2d_glo.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        },
+        "gestofs.": {
+          "http_status": 200,
+          "reachable": true,
+          "error": null
+        }
+      }
+    }
+  ],
+  "host_execution_commands": [
+    "python3 ai_engine/ingestion/batch_orchestrator.py --basins NI --workers 2",
+    "python3 ai_engine/ingestion/gee_ingestion.py",
+    "python3 ai_engine/processing/mesh_interpolator.py",
+    "python3 ai_engine/ingestion/hf_archive.py status"
+  ]
+}

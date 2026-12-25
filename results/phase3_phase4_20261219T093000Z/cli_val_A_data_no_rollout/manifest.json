@@ -1,0 +1,843 @@
+{
+  "generated_utc": "2026-12-19T11:52:37.509870+00:00",
+  "mode": "direct",
+  "tensor_dir": "ai_engine/data/bob_cyclone_tensors",
+  "split_requested": "val",
+  "seed": 42,
+  "start_t": 36,
+  "requested_primary_hours": 24,
+  "requested_extended_hours": [],
+  "run_executed": true,
+  "blockers": [],
+  "environment": {
+    "repo_root": "/home/sriman/cyclone-forecaster",
+    "git_remote_origin": "https://github.com/SrimannarayanP/STORM-GRID.git",
+    "git_head_commit": "3d6cc12d530fd555ff73dfcad25705569a9e8cbf",
+    "git_status": "## master...origin/master\n M .gitignore\n M ai_engine/config.py\n M ai_engine/eval_rollout.py\n M ai_engine/ingestion/batch_orchestrator.py\n M ai_engine/ingestion/gee_ingestion.py\n M ai_engine/ingestion/global_catalog.py\n M ai_engine/ingestion/hf_archive.py\n M ai_engine/models/surge_dataset.py\n M ai_engine/models/surge_unet.py\n M ai_engine/predict_global.py\n M ai_engine/processing/mesh_interpolator.py\n M ai_engine/train.py\n?? ai_engine/audit_saved_rows.py\n?? ai_engine/benchmark_eval.py\n?? ai_engine/ingestion/bob_cyclone_ingest.py\n?? ai_engine/ingestion/bob_sample.py\n?? ai_engine/ingestion/check_bob_fields.py\n?? ai_engine/ingestion/pilot_grid.py\n?? ai_engine/ingestion/verify_bob_pilot_sources.py\n?? ai_engine/models/harmonics.py\n?? ai_engine/odisha_audit.py\n?? ai_engine/phase1_phase2_eval.py\n?? ai_engine/phase3_phase4_eval.py\n?? ai_engine/phase3_phase4_runner.py\n?? ai_engine/storm_experiments.py\n?? ai_engine/tests/smoke_modes.py\n?? ai_engine/tests/test_eval_benchmark.py\n?? ai_engine/tests/test_phase3_phase4.py\n?? ai_engine/tests/test_storm_continuation.py\n?? results/",
+    "git_diff_stat": ".gitignore                                |   2 +-\n ai_engine/config.py                       |   2 +\n ai_engine/eval_rollout.py                 |  47 ++++-\n ai_engine/ingestion/batch_orchestrator.py | 159 +++++++++-----\n ai_engine/ingestion/gee_ingestion.py      |  46 ++--\n ai_engine/ingestion/global_catalog.py     | 237 ++++++++++++++++++++-\n ai_engine/ingestion/hf_archive.py         | 175 ++++++++++++++--\n ai_engine/models/surge_dataset.py         |  38 ++--\n ai_engine/models/surge_unet.py            |  56 ++++-\n ai_engine/predict_global.py               |  10 +-\n ai_engine/processing/mesh_interpolator.py | 295 +++++++++++++++++++-------\n ai_engine/train.py                        | 338 +++++++++++++++++++++++++-----\n 12 files changed, 1153 insertions(+), 252 deletions(-)",
+    "python_version": "3.14.4",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "pytorch_version": "2.14.1+cu130",
+    "hardware": {
+      "cuda_available": true,
+      "device_name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "total_vram_mib": 6140.5,
+      "bf16_supported": true
+    }
+  },
+  "primary_checkpoint_audit": {
+    "path": "ai_engine/checkpoints/phase3_phase4_20261219T093000Z/A_data_no_rollout/global_surge_unet_best.pt",
+    "name": "global_surge_unet_best.pt",
+    "sha256": "64ad294117a99c15c5cacb9245aab5beed331966eb55d38362b8183f0308c31b",
+    "size_bytes": 28392521,
+    "mtime_utc": "2026-12-19T09:35:17.793526+00:00",
+    "inferred_epoch": null,
+    "tensor_count": 49,
+    "param_count": 7093315,
+    "dtypes": [
+      "torch.float32"
+    ],
+    "in_conv_shape": [
+      64,
+      19,
+      3,
+      3
+    ],
+    "non_finite_keys": [],
+    "spec": {
+      "version": 1,
+      "mode": "direct",
+      "dt_seconds": 300.0,
+      "substeps": 12,
+      "scales": [
+        8000.0,
+        85.0,
+        12000.0,
+        12.0,
+        5.0
+      ],
+      "periods": [
+        12.4206012,
+        12.0,
+        23.9344696,
+        25.8193417
+      ],
+      "min_history_hours": 0
+    }
+  },
+  "checkpoint_load": {
+    "status": "loaded",
+    "weight_mode": "strict_native",
+    "checkpoint_name": "global_surge_unet_best.pt",
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "shape_mismatches": {},
+    "checkpoint_param_count": 7093315,
+    "model_param_count": 7093315,
+    "untrained_zero_padded_params": 0,
+    "load_description": "native-19ch (global_surge_unet_best.pt)"
+  },
+  "inventory": {
+    "checkpoints": [
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_1.pt",
+        "name": "surge_unet_weights_epoch_1.pt",
+        "sha256": "97745d1bbeccb8c7c02e106f6e7de1a26b116b5bc501a814f551945af0244343",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:22:26.116911+00:00",
+        "inferred_epoch": 1,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_10.pt",
+        "name": "surge_unet_weights_epoch_10.pt",
+        "sha256": "399bfbe71ab788510a5d9723f4fbc7a979ea3732f051737bfc1d9ae050da8138",
+        "size_bytes": 28381212,
+        "mtime_utc": "2026-11-03T14:49:15.256441+00:00",
+        "inferred_epoch": 10,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_2.pt",
+        "name": "surge_unet_weights_epoch_2.pt",
+        "sha256": "041a211092ad8634c26837edb10f7f0f18971cf2090105af3918871d1e45cd05",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:24:52.628866+00:00",
+        "inferred_epoch": 2,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_3.pt",
+        "name": "surge_unet_weights_epoch_3.pt",
+        "sha256": "cedf2d3fb8122250430c3df374eb6f9b2e4bbfc371a69d9bd507107edf4a9f8d",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:27:48.540816+00:00",
+        "inferred_epoch": 3,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_4.pt",
+        "name": "surge_unet_weights_epoch_4.pt",
+        "sha256": "71c3c481749af23188924cc28dc5433f274bfcbb37fdb8ff7ba2a67e7be51b4f",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:30:57.472765+00:00",
+        "inferred_epoch": 4,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_5.pt",
+        "name": "surge_unet_weights_epoch_5.pt",
+        "sha256": "d76b6f4748ca123fd7d572fd5297732e765e74a3ec6bfa7186f48a28408c4f36",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:34:01.320708+00:00",
+        "inferred_epoch": 5,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_6.pt",
+        "name": "surge_unet_weights_epoch_6.pt",
+        "sha256": "f2efaec476939245dda8da277b1dd74c05f70d44ebce02d08e888446cf804262",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:37:04.516654+00:00",
+        "inferred_epoch": 6,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_7.pt",
+        "name": "surge_unet_weights_epoch_7.pt",
+        "sha256": "3cef383028d3e78426c6c848b522a82a1ef93aed24405c6185502debf940c55f",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:40:07.112600+00:00",
+        "inferred_epoch": 7,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_8.pt",
+        "name": "surge_unet_weights_epoch_8.pt",
+        "sha256": "3d9b34eca9215eeab661d7355928efb3eeba19a6ebac6e663116a710dc97b840",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:43:09.928545+00:00",
+        "inferred_epoch": 8,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      },
+      {
+        "path": "/home/sriman/cyclone-forecaster/ai_engine/checkpoints/surge_unet_weights_epoch_9.pt",
+        "name": "surge_unet_weights_epoch_9.pt",
+        "sha256": "a690d84cf773de9feddee8263bc955bef9093e4105475fe369d257a7cf1c1c8b",
+        "size_bytes": 28381157,
+        "mtime_utc": "2026-11-03T14:46:12.524496+00:00",
+        "inferred_epoch": 9,
+        "tensor_count": 49,
+        "param_count": 7090435,
+        "dtypes": [
+          "torch.float32"
+        ],
+        "in_conv_shape": [
+          64,
+          14,
+          3,
+          3
+        ],
+        "non_finite_keys": [],
+        "spec": null
+      }
+    ],
+    "training_logs_found": [],
+    "structured_tensors": [
+      {
+        "path": "ai_engine/data/bob_cyclone_tensors/structured_surge_NI_fengal_20241130_puducherry.nc",
+        "name": "structured_surge_NI_fengal_20241130_puducherry.nc",
+        "sha256": "a7b9ac90b5e66a9fdde780daf29977b2b272337d39ad2fa4baa246d01b0eda1e",
+        "size_bytes": 86845766,
+        "dims": {
+          "y": 256,
+          "x": 256,
+          "time": 73
+        },
+        "vars": [
+          "topo",
+          "surge_h",
+          "surge_u",
+          "surge_v",
+          "tide_htp",
+          "surge_residual_h",
+          "wind_u",
+          "wind_v",
+          "msl"
+        ],
+        "attrs": {
+          "patch_id": "puducherry_tn_ind",
+          "center_lat": 12.0,
+          "center_lon": 80.0,
+          "span_deg": 4.0,
+          "resolution": 256,
+          "hemisphere": "NH",
+          "event_id": "NI_fengal_20241130_puducherry",
+          "storm_name": "Fengal",
+          "basin": "NI",
+          "date_str": "20241130",
+          "category_note": "Cyclonic Storm Coromandel / Puducherry shelf surge",
+          "is_baseline": 0,
+          "event_type": "cyclone",
+          "s3_cwl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.cwl.nc",
+          "s3_vel_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+          "s3_htp_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.htp.nc",
+          "s3_swl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20241128/stofs_2d_glo.t12z.fields.swl.nc",
+          "adcirc_cycle_utc": "2024-11-28T12:00:00Z",
+          "weather_cycle_utc": "2024-11-28T12:00:00Z",
+          "elevation_datum": "Model_MSL_combined_water_level",
+          "topo_datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "cwl_minus_htp_vs_swl_spot_max_diff_m": 2.9802322387695312e-08,
+          "htp_derived_from_exact_cwl_minus_swl": 1,
+          "weather_source": "GFS",
+          "depth_attrs_json": "{\"long_name\": \"distance  below geoid\", \"standard_name\": \"depth below geoid\", \"location\": \"node\", \"mesh\": \"adcirc_mesh\", \"units\": \"m\"}",
+          "velocity_is_synthetic_fallback": 0,
+          "has_true_adcirc_vel": 1,
+          "msl_is_fallback_constant": 0,
+          "wind_is_zero_fallback": 0,
+          "forcing_units_declared": 1,
+          "topo_is_synthetic": 0,
+          "has_htp_tide": 1,
+          "has_swl_surge": 1,
+          "velocity_method": "adcirc_causal_wet_node_linear",
+          "meteo_was_regridded": 1,
+          "meteo_source_file": "raw_NI_fengal_20241130_puducherry.nc",
+          "max_tri_edge_deg": 0.22,
+          "wet_node_min": 3757,
+          "wet_node_max": 3757,
+          "nearest_ocean_cells_max": 0,
+          "tri_cache_size": 1
+        },
+        "t_start_utc": "2024-11-28T12:00:00Z",
+        "t_end_utc": "2024-12-01T12:00:00Z"
+      },
+      {
+        "path": "ai_engine/data/bob_cyclone_tensors/structured_surge_NI_hamoon_20231024_chittagong.nc",
+        "name": "structured_surge_NI_hamoon_20231024_chittagong.nc",
+        "sha256": "6dc6baa5489704cba7c34ba4b00b4b2b481c32dfd09e58566309c0fd59843638",
+        "size_bytes": 79050802,
+        "dims": {
+          "y": 256,
+          "x": 256,
+          "time": 73
+        },
+        "vars": [
+          "topo",
+          "surge_h",
+          "surge_u",
+          "surge_v",
+          "tide_htp",
+          "surge_residual_h",
+          "wind_u",
+          "wind_v",
+          "msl"
+        ],
+        "attrs": {
+          "patch_id": "chittagong_coxs_bgd",
+          "center_lat": 21.8,
+          "center_lon": 91.9,
+          "span_deg": 4.0,
+          "resolution": 256,
+          "hemisphere": "NH",
+          "event_id": "NI_hamoon_20231024_chittagong",
+          "storm_name": "Hamoon",
+          "basin": "NI",
+          "date_str": "20231024",
+          "category_note": "Very Severe Cyclonic Storm eastern BoB surge",
+          "is_baseline": 0,
+          "event_type": "cyclone",
+          "s3_cwl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.cwl.nc",
+          "s3_vel_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.cwl.vel.nc",
+          "s3_htp_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.htp.nc",
+          "s3_swl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231022/stofs_2d_glo.t12z.fields.swl.nc",
+          "adcirc_cycle_utc": "2023-10-22T12:00:00Z",
+          "weather_cycle_utc": "2023-10-22T12:00:00Z",
+          "elevation_datum": "Model_MSL_combined_water_level",
+          "topo_datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "cwl_minus_htp_vs_swl_spot_max_diff_m": 9.96515154838562e-08,
+          "htp_derived_from_exact_cwl_minus_swl": 1,
+          "weather_source": "GFS",
+          "depth_attrs_json": "{\"long_name\": \"distance  below geoid\", \"standard_name\": \"depth below geoid\", \"location\": \"node\", \"mesh\": \"adcirc_mesh\", \"units\": \"m\"}",
+          "velocity_is_synthetic_fallback": 0,
+          "has_true_adcirc_vel": 1,
+          "msl_is_fallback_constant": 0,
+          "wind_is_zero_fallback": 0,
+          "forcing_units_declared": 1,
+          "topo_is_synthetic": 0,
+          "has_htp_tide": 1,
+          "has_swl_surge": 1,
+          "velocity_method": "adcirc_causal_wet_node_linear",
+          "meteo_was_regridded": 1,
+          "meteo_source_file": "raw_NI_hamoon_20231024_chittagong.nc",
+          "max_tri_edge_deg": 0.22,
+          "wet_node_min": 5137,
+          "wet_node_max": 5137,
+          "nearest_ocean_cells_max": 0,
+          "tri_cache_size": 1
+        },
+        "t_start_utc": "2023-10-22T12:00:00Z",
+        "t_end_utc": "2023-10-25T12:00:00Z"
+      },
+      {
+        "path": "ai_engine/data/bob_cyclone_tensors/structured_surge_NI_michaung_20231204_andhra.nc",
+        "name": "structured_surge_NI_michaung_20231204_andhra.nc",
+        "sha256": "72a68ac2196820d054d463671faccac524e0db010166ef616845fc4eee6e631b",
+        "size_bytes": 76863347,
+        "dims": {
+          "y": 256,
+          "x": 256,
+          "time": 73
+        },
+        "vars": [
+          "topo",
+          "surge_h",
+          "surge_u",
+          "surge_v",
+          "tide_htp",
+          "surge_residual_h",
+          "wind_u",
+          "wind_v",
+          "msl"
+        ],
+        "attrs": {
+          "patch_id": "nellore_ap_ind",
+          "center_lat": 15.2,
+          "center_lon": 80.3,
+          "span_deg": 4.0,
+          "resolution": 256,
+          "hemisphere": "NH",
+          "event_id": "NI_michaung_20231204_andhra",
+          "storm_name": "Michaung",
+          "basin": "NI",
+          "date_str": "20231204",
+          "category_note": "Western Bay of Bengal east-facing coast surge",
+          "is_baseline": 0,
+          "event_type": "cyclone",
+          "s3_cwl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.cwl.nc",
+          "s3_vel_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+          "s3_htp_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.htp.nc",
+          "s3_swl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231203/stofs_2d_glo.t00z.fields.swl.nc",
+          "adcirc_cycle_utc": "2023-12-03T00:00:00Z",
+          "weather_cycle_utc": "2023-12-03T00:00:00Z",
+          "elevation_datum": "Model_MSL_combined_water_level",
+          "topo_datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "cwl_minus_htp_vs_swl_spot_max_diff_m": 1.4901161193847656e-08,
+          "htp_derived_from_exact_cwl_minus_swl": 1,
+          "weather_source": "GFS",
+          "depth_attrs_json": "{\"long_name\": \"distance  below geoid\", \"standard_name\": \"depth below geoid\", \"location\": \"node\", \"mesh\": \"adcirc_mesh\", \"units\": \"m\"}",
+          "velocity_is_synthetic_fallback": 0,
+          "has_true_adcirc_vel": 1,
+          "msl_is_fallback_constant": 0,
+          "wind_is_zero_fallback": 0,
+          "forcing_units_declared": 1,
+          "topo_is_synthetic": 0,
+          "has_htp_tide": 1,
+          "has_swl_surge": 1,
+          "velocity_method": "adcirc_causal_wet_node_linear",
+          "meteo_was_regridded": 1,
+          "meteo_source_file": "raw_NI_michaung_20231204_andhra.nc",
+          "max_tri_edge_deg": 0.22,
+          "wet_node_min": 3000,
+          "wet_node_max": 3000,
+          "nearest_ocean_cells_max": 0,
+          "tri_cache_size": 1
+        },
+        "t_start_utc": "2023-12-03T00:00:00Z",
+        "t_end_utc": "2023-12-06T00:00:00Z"
+      },
+      {
+        "path": "ai_engine/data/bob_cyclone_tensors/structured_surge_NI_midhili_20231117_barisal.nc",
+        "name": "structured_surge_NI_midhili_20231117_barisal.nc",
+        "sha256": "c7cfd0e7dd4fb2e3971269c111f87041116012e2165d4123e19f91c444cd6a87",
+        "size_bytes": 90455635,
+        "dims": {
+          "y": 256,
+          "x": 256,
+          "time": 73
+        },
+        "vars": [
+          "topo",
+          "surge_h",
+          "surge_u",
+          "surge_v",
+          "tide_htp",
+          "surge_residual_h",
+          "wind_u",
+          "wind_v",
+          "msl"
+        ],
+        "attrs": {
+          "patch_id": "barisal_meghna_bgd",
+          "center_lat": 21.9,
+          "center_lon": 90.2,
+          "span_deg": 4.0,
+          "resolution": 256,
+          "hemisphere": "NH",
+          "event_id": "NI_midhili_20231117_barisal",
+          "storm_name": "Midhili",
+          "basin": "NI",
+          "date_str": "20231117",
+          "category_note": "Cyclonic Storm Meghna estuary macro-tidal surge",
+          "is_baseline": 0,
+          "event_type": "cyclone",
+          "s3_cwl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.cwl.nc",
+          "s3_vel_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+          "s3_htp_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.htp.nc",
+          "s3_swl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20231115/stofs_2d_glo.t00z.fields.swl.nc",
+          "adcirc_cycle_utc": "2023-11-15T00:00:00Z",
+          "weather_cycle_utc": "2023-11-15T00:00:00Z",
+          "elevation_datum": "Model_MSL_combined_water_level",
+          "topo_datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "cwl_minus_htp_vs_swl_spot_max_diff_m": 1.1920928955078125e-07,
+          "htp_derived_from_exact_cwl_minus_swl": 1,
+          "weather_source": "GFS",
+          "depth_attrs_json": "{\"long_name\": \"distance  below geoid\", \"standard_name\": \"depth below geoid\", \"location\": \"node\", \"mesh\": \"adcirc_mesh\", \"units\": \"m\"}",
+          "velocity_is_synthetic_fallback": 0,
+          "has_true_adcirc_vel": 1,
+          "msl_is_fallback_constant": 0,
+          "wind_is_zero_fallback": 0,
+          "forcing_units_declared": 1,
+          "topo_is_synthetic": 0,
+          "has_htp_tide": 1,
+          "has_swl_surge": 1,
+          "velocity_method": "adcirc_causal_wet_node_linear",
+          "meteo_was_regridded": 1,
+          "meteo_source_file": "raw_NI_midhili_20231117_barisal.nc",
+          "max_tri_edge_deg": 0.22,
+          "wet_node_min": 6571,
+          "wet_node_max": 6571,
+          "nearest_ocean_cells_max": 0,
+          "tri_cache_size": 1
+        },
+        "t_start_utc": "2023-11-15T00:00:00Z",
+        "t_end_utc": "2023-11-18T00:00:00Z"
+      },
+      {
+        "path": "ai_engine/data/bob_cyclone_tensors/structured_surge_NI_mocha_20230514_rakhine.nc",
+        "name": "structured_surge_NI_mocha_20230514_rakhine.nc",
+        "sha256": "b92a6cda481689cb1ac39248df763f3cea2486146839395f768eee197999794b",
+        "size_bytes": 90852755,
+        "dims": {
+          "y": 256,
+          "x": 256,
+          "time": 73
+        },
+        "vars": [
+          "topo",
+          "surge_h",
+          "surge_u",
+          "surge_v",
+          "tide_htp",
+          "surge_residual_h",
+          "wind_u",
+          "wind_v",
+          "msl"
+        ],
+        "attrs": {
+          "patch_id": "sittwe_rakhine_mmr",
+          "center_lat": 20.1,
+          "center_lon": 92.9,
+          "span_deg": 4.0,
+          "resolution": 256,
+          "hemisphere": "NH",
+          "event_id": "NI_mocha_20230514_rakhine",
+          "storm_name": "Mocha",
+          "basin": "NI",
+          "date_str": "20230514",
+          "category_note": "Cat-5 Eastern Bay of Bengal west-facing coast surge",
+          "is_baseline": 0,
+          "event_type": "cyclone",
+          "s3_cwl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.cwl.nc",
+          "s3_vel_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.cwl.vel.nc",
+          "s3_htp_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.htp.nc",
+          "s3_swl_uri": "s3://noaa-gestofs-pds/stofs_2d_glo.20230512/stofs_2d_glo.t00z.fields.swl.nc",
+          "adcirc_cycle_utc": "2023-05-12T00:00:00Z",
+          "weather_cycle_utc": "2023-05-12T00:00:00Z",
+          "elevation_datum": "Model_MSL_combined_water_level",
+          "topo_datum": "ADCIRC_native_depth_below_geoid_positive_up",
+          "cwl_minus_htp_vs_swl_spot_max_diff_m": 1.1920928955078125e-07,
+          "htp_derived_from_exact_cwl_minus_swl": 1,
+          "weather_source": "GFS",
+          "depth_attrs_json": "{\"long_name\": \"distance  below geoid\", \"standard_name\": \"depth below geoid\", \"location\": \"node\", \"mesh\": \"adcirc_mesh\", \"units\": \"m\"}",
+          "velocity_is_synthetic_fallback": 0,
+          "has_true_adcirc_vel": 1,
+          "msl_is_fallback_constant": 0,
+          "wind_is_zero_fallback": 0,
+          "forcing_units_declared": 1,
+          "topo_is_synthetic": 0,
+          "has_htp_tide": 1,
+          "has_swl_surge": 1,
+          "velocity_method": "adcirc_causal_wet_node_linear",
+          "meteo_was_regridded": 1,
+          "meteo_source_file": "raw_NI_mocha_20230514_rakhine.nc",
+          "max_tri_edge_deg": 0.22,
+          "wet_node_min": 5391,
+          "wet_node_max": 5391,
+          "nearest_ocean_cells_max": 0,
+          "tri_cache_size": 1
+        },
+        "t_start_utc": "2023-05-12T00:00:00Z",
+        "t_end_utc": "2023-05-15T00:00:00Z"
+      }
+    ],
+    "synthetic_forecast_demos": [
+      {
+        "name": "forecast_fiji_dateline_sp_20250915T0000Z.nc",
+        "meteo_source": "Holland-1980-Vortex(Vmax=55m/s)",
+        "ocean_init_source": "Inverted-Barometer-Equilibrium",
+        "checkpoint": "surge_unet_weights_epoch_10.pt",
+        "excluded_from_accuracy_benchmark": true
+      },
+      {
+        "name": "forecast_quelimane_moz_sh_20250915T0000Z.nc",
+        "meteo_source": "Holland-1980-Vortex(Vmax=55m/s)",
+        "ocean_init_source": "Inverted-Barometer-Equilibrium",
+        "checkpoint": "surge_unet_weights_epoch_10.pt",
+        "excluded_from_accuracy_benchmark": true
+      },
+      {
+        "name": "forecast_tampa_fl_usa_20250915T0000Z.nc",
+        "meteo_source": "Holland-1980-Vortex(Vmax=55m/s)",
+        "ocean_init_source": "Inverted-Barometer-Equilibrium",
+        "checkpoint": "surge_unet_weights_epoch_10.pt",
+        "excluded_from_accuracy_benchmark": true
+      }
+    ]
+  },
+  "split_counts": {
+    "train_files": 3,
+    "val_files": 1,
+    "test_files": 1
+  },
+  "split_audit": {
+    "records": [
+      {
+        "file": "structured_surge_NI_fengal_20241130_puducherry.nc",
+        "raw_stem": "NI_fengal_20241130_puducherry",
+        "catalog_event_id": "NI_fengal_20241130_puducherry",
+        "canonical_storm_id": "NI_fengal_2024",
+        "patch_id": "puducherry_tn_ind",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "train"
+      },
+      {
+        "file": "structured_surge_NI_hamoon_20231024_chittagong.nc",
+        "raw_stem": "NI_hamoon_20231024_chittagong",
+        "catalog_event_id": "NI_hamoon_20231024_chittagong",
+        "canonical_storm_id": "NI_hamoon_2023",
+        "patch_id": "chittagong_coxs_bgd",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "train"
+      },
+      {
+        "file": "structured_surge_NI_michaung_20231204_andhra.nc",
+        "raw_stem": "NI_michaung_20231204_andhra",
+        "catalog_event_id": "NI_michaung_20231204_andhra",
+        "canonical_storm_id": "NI_michaung_2023",
+        "patch_id": "nellore_ap_ind",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "train"
+      },
+      {
+        "file": "structured_surge_NI_midhili_20231117_barisal.nc",
+        "raw_stem": "NI_midhili_20231117_barisal",
+        "catalog_event_id": "NI_midhili_20231117_barisal",
+        "canonical_storm_id": "NI_midhili_2023",
+        "patch_id": "barisal_meghna_bgd",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "val"
+      },
+      {
+        "file": "structured_surge_NI_mocha_20230514_rakhine.nc",
+        "raw_stem": "NI_mocha_20230514_rakhine",
+        "catalog_event_id": "NI_mocha_20230514_rakhine",
+        "canonical_storm_id": "NI_mocha_2023",
+        "patch_id": "sittwe_rakhine_mmr",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog",
+        "split": "test"
+      }
+    ],
+    "overlapping_canonical_storms": [],
+    "overlap_train_val": [],
+    "overlap_train_test": [],
+    "overlap_val_test": [],
+    "overlapping_patches_train_val": [],
+    "overlapping_patches_train_test": [],
+    "overlapping_patches_val_test": [],
+    "alias_collisions": [],
+    "unresolved_files": [],
+    "has_storm_leakage": false
+  },
+  "catalog_collision_audit": {
+    "total_seed_events": 52,
+    "unique_canonical_storms": 51,
+    "multi_entry_canonical_storms": {
+      "SI_freddy_2023": [
+        "SI_freddy_20230311_quelimane",
+        "SI_freddy_20230224_vilankulo"
+      ]
+    },
+    "shared_patches": {
+      "apalachee_fl_usa": [
+        "NA_helene_20240926_bigbend",
+        "NA_idalia_20230830_bigbend"
+      ],
+      "odisha_ind": [
+        "NI_dana_20241024_odisha",
+        "NI_tide_20240115_odisha",
+        "NI_tide_20230112_odisha"
+      ]
+    }
+  },
+  "rollout_audits": [
+    {
+      "file": "structured_surge_NI_midhili_20231117_barisal.nc",
+      "storm_meta": {
+        "file": "structured_surge_NI_midhili_20231117_barisal.nc",
+        "raw_stem": "NI_midhili_20231117_barisal",
+        "catalog_event_id": "NI_midhili_20231117_barisal",
+        "canonical_storm_id": "NI_midhili_2023",
+        "patch_id": "barisal_meghna_bgd",
+        "basin": "NI",
+        "hemisphere": "NH",
+        "resolution_status": "resolved_exact_catalog"
+      },
+      "timestamp_audit": {
+        "n_total_timesteps": 73,
+        "start_t": 36,
+        "init_time_utc": "2023-11-16T12:00:00Z",
+        "requested_hrs": 24,
+        "available_raw_hrs": 36,
+        "contiguous_valid_hrs": 24,
+        "is_shortened": false,
+        "has_timestamp_discontinuity": false,
+        "discontinuity_step": null
+      },
+      "static_ocean_only_diag": {
+        "1": {
+          "model_rmse_cm": 35.22091965066923,
+          "pers_rmse_cm": 43.31038953829418,
+          "n_cells": 36012
+        },
+        "6": {
+          "model_rmse_cm": 149.26722461375,
+          "pers_rmse_cm": 172.5618891432827,
+          "n_cells": 36012
+        },
+        "12": {
+          "model_rmse_cm": 25.56749741807415,
+          "pers_rmse_cm": 26.409282134488997,
+          "n_cells": 36012
+        },
+        "24": {
+          "model_rmse_cm": 28.751996755440405,
+          "pers_rmse_cm": 20.216483552574374,
+          "n_cells": 36012
+        }
+      }
+    }
+  ],
+  "cohort_info": {
+    "primary_cohort_storms": [
+      "NI_midhili_2023"
+    ],
+    "excluded_shortened_windows": [],
+    "bootstrap_by_lead": {
+      "1": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": -8.08946988762495,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "6": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": -23.294664529532724,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "12": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": -0.8417847164148462,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      },
+      "24": {
+        "status": "UNAVAILABLE_N_LT_2",
+        "n_storms": 1,
+        "mean_diff": 8.535513202866031,
+        "ci95_low": NaN,
+        "ci95_high": NaN,
+        "small_sample_flag": true
+      }
+    }
+  },
+  "reproduction_commands": {
+    "unit_tests": "/home/sriman/cyclone-forecaster/venv/bin/python -m unittest discover -s /home/sriman/cyclone-forecaster/ai_engine/tests -v",
+    "strict_val_audit": "/home/sriman/cyclone-forecaster/venv/bin/python /home/sriman/cyclone-forecaster/ai_engine/eval_rollout.py --benchmark --mode direct --split val --tensor-dir ai_engine/data/bob_cyclone_tensors --checkpoint ai_engine/checkpoints/phase3_phase4_20261219T093000Z/A_data_no_rollout/global_surge_unet_best.pt --start-t 36 --seed 42 --hours 24 --extended-horizons  --output-dir results/phase3_phase4_20261219T093000Z/cli_val_A_data_no_rollout",
+    "exploratory_full": "/home/sriman/cyclone-forecaster/venv/bin/python /home/sriman/cyclone-forecaster/ai_engine/eval_rollout.py --benchmark --split in-sample-exploratory --tensor-dir ai_engine/data/bob_cyclone_tensors --checkpoint ai_engine/checkpoints/phase3_phase4_20261219T093000Z/A_data_no_rollout/global_surge_unet_best.pt --start-t 36 --seed 42 --mode direct --hours 24 --extended-horizons  --output-dir results/phase3_phase4_20261219T093000Z/cli_val_A_data_no_rollout/replay"
+  }
+}

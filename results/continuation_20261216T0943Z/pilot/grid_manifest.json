@@ -1,0 +1,86 @@
+{
+  "split": {
+    "canonical_groups": {
+      "NI_dana_2024": [
+        "NI_dana_20241024_odisha.nc"
+      ],
+      "NI_fengal_2024": [
+        "NI_fengal_20241130_puducherry.nc"
+      ],
+      "NI_michaung_2023": [
+        "NI_michaung_20231204_andhra.nc"
+      ],
+      "NI_midhili_2023": [
+        "NI_midhili_20231117_barisal.nc"
+      ],
+      "NI_remal_2024": [
+        "NI_remal_20240526_sundarbans.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_dana_2024",
+      "NI_fengal_2024",
+      "NI_michaung_2023"
+    ],
+    "val_ids": [
+      "NI_midhili_2023"
+    ],
+    "test_ids": [
+      "NI_remal_2024"
+    ],
+    "unresolved_files": []
+  },
+  "grids": [
+    {
+      "event_id": "NI_fengal_20241130_puducherry",
+      "sha256": "008a4cdd907c8ec03921204261fc93f12c5f535c9e4b8bbe6a29008bd42faee5",
+      "depth_sha256": "8604f1d8f721759e6666f8b655f7656d847c870f2a925dfab6d0a5facbaca6bd",
+      "source_sha256": "d3af2fb64dc39e498028fea9847023e8768f7c94ef3a4d863d4b3a6651a741ef",
+      "grid": "structured_surge_NI_fengal_20241130_puducherry.nc",
+      "n_times": 2,
+      "wet_cells": 256,
+      "span_deg": 0.17030642309498267
+    },
+    {
+      "event_id": "NI_dana_20241024_odisha",
+      "sha256": "53c5102f8d197fd81879402dc3e92861ff03d18545eb97dc09571f46616ae6be",
+      "depth_sha256": "be4339d4c42d5b5eb9a6b4cc4e79eb02bd8860f9d3d568d4c7aeb86585788774",
+      "source_sha256": "60c06543f9d362cab9fa4864dbd49a6f7d86e41c343a580e3ff91ee572544599",
+      "grid": "structured_surge_NI_dana_20241024_odisha.nc",
+      "n_times": 2,
+      "wet_cells": 256,
+      "span_deg": 0.1363136820560683
+    },
+    {
+      "event_id": "NI_remal_20240526_sundarbans",
+      "sha256": "8a31fa06a68638cccec3417ddd65a913e96b7644be1c69b4614b4799f5e4b660",
+      "depth_sha256": "698d65d5fb907d618deb2c0aa369abfe4101fa061308d8b4c446220ee9424aa4",
+      "source_sha256": "b4462cb195b17fcd682afe30801f5e20998860fd1d3d73c55647d6915cbfa2da",
+      "grid": "structured_surge_NI_remal_20240526_sundarbans.nc",
+      "n_times": 2,
+      "wet_cells": 256,
+      "span_deg": 0.21820510481302255
+    },
+    {
+      "event_id": "NI_michaung_20231204_andhra",
+      "sha256": "a405152df4ea80f3b2c9e289e194088a91b88c9f542cfcaa8e4355d981543907",
+      "depth_sha256": "ccc080d80f86d4be0174c47a8126e10b2645196c3ca16874627c5169e2be9275",
+      "source_sha256": "e408977d844bd518a040557293596c2e9af5fdb4365bdc3f69def62434df3c5b",
+      "grid": "structured_surge_NI_michaung_20231204_andhra.nc",
+      "n_times": 2,
+      "wet_cells": 256,
+      "span_deg": 0.20412350059683698
+    },
+    {
+      "event_id": "NI_midhili_20231117_barisal",
+      "sha256": "430cf0872517c1a2bad5c5696ef6353b0f01d9574016a3ed5cdefbcd63522d64",
+      "depth_sha256": "3c59912d824d3d08233547ef80300b328bac8078cd6d188533c5005a28a1021d",
+      "source_sha256": "c033cd60fe46173f8d4814d93354961303397556e017dd8e31b05b9635d12038",
+      "grid": "structured_surge_NI_midhili_20231117_barisal.nc",
+      "n_times": 2,
+      "wet_cells": 256,
+      "span_deg": 0.24755499194075561
+    }
+  ],
+  "failures": {}
+}

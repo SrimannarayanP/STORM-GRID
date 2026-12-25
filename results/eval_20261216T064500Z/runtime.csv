@@ -1,0 +1,22 @@
+row_type,repeat_idx,warmup_repeats,timed_repeats,rollout_hrs,sub_steps_total,batch_size,device,dtype,input_shape,elapsed_s,median_s,p95_s,mean_s,std_s,min_s,max_s,peak_allocated_gpu_mib
+summary,0,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",,3.56749336650023,3.707386438849926,3.5787474938000514,0.06940476326462054,3.491649461999714,3.710392160000083,1341.14794921875
+repeat,1,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.585912028000166,,,,,,,1341.14794921875
+repeat,2,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.5417671220002376,,,,,,,1341.14794921875
+repeat,3,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.5199867350002023,,,,,,,1341.14794921875
+repeat,4,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.7049830869996185,,,,,,,1341.14794921875
+repeat,5,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.535215400999732,,,,,,,1341.14794921875
+repeat,6,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.592091986000014,,,,,,,1341.14794921875
+repeat,7,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.520899618000385,,,,,,,1341.14794921875
+repeat,8,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.6717803970000205,,,,,,,1341.14794921875
+repeat,9,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.503283716000169,,,,,,,1341.14794921875
+repeat,10,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.7072282429999177,,,,,,,1341.14794921875
+repeat,11,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.581597949999832,,,,,,,1341.14794921875
+repeat,12,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.551672800000233,,,,,,,1341.14794921875
+repeat,13,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.56762167900024,,,,,,,1341.14794921875
+repeat,14,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.710392160000083,,,,,,,1341.14794921875
+repeat,15,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.569173421999949,,,,,,,1341.14794921875
+repeat,16,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.56736505400022,,,,,,,1341.14794921875
+repeat,17,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.5345044160003454,,,,,,,1341.14794921875
+repeat,18,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.612263471999995,,,,,,,1341.14794921875
+repeat,19,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.491649461999714,,,,,,,1341.14794921875
+repeat,20,3,20,24,288,1,NVIDIA GeForce RTX 4050 Laptop GPU,torch.float32,"(1, 19, 256, 256) x 288 sub-steps",3.505561127999954,,,,,,,1341.14794921875

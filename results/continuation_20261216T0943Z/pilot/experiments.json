@@ -1,0 +1,113 @@
+{
+  "tensor_dir": "ai_engine/data/audit_20261216T0943Z/pilot_grids",
+  "tensor_sha256": {
+    "structured_surge_NI_dana_20241024_odisha.nc": "53c5102f8d197fd81879402dc3e92861ff03d18545eb97dc09571f46616ae6be",
+    "structured_surge_NI_fengal_20241130_puducherry.nc": "008a4cdd907c8ec03921204261fc93f12c5f535c9e4b8bbe6a29008bd42faee5",
+    "structured_surge_NI_michaung_20231204_andhra.nc": "a405152df4ea80f3b2c9e289e194088a91b88c9f542cfcaa8e4355d981543907",
+    "structured_surge_NI_midhili_20231117_barisal.nc": "430cf0872517c1a2bad5c5696ef6353b0f01d9574016a3ed5cdefbcd63522d64",
+    "structured_surge_NI_remal_20240526_sundarbans.nc": "8a31fa06a68638cccec3417ddd65a913e96b7644be1c69b4614b4799f5e4b660"
+  },
+  "split": {
+    "canonical_groups": {
+      "NI_dana_2024": [
+        "structured_surge_NI_dana_20241024_odisha.nc"
+      ],
+      "NI_fengal_2024": [
+        "structured_surge_NI_fengal_20241130_puducherry.nc"
+      ],
+      "NI_michaung_2023": [
+        "structured_surge_NI_michaung_20231204_andhra.nc"
+      ],
+      "NI_midhili_2023": [
+        "structured_surge_NI_midhili_20231117_barisal.nc"
+      ],
+      "NI_remal_2024": [
+        "structured_surge_NI_remal_20240526_sundarbans.nc"
+      ]
+    },
+    "train_ids": [
+      "NI_dana_2024",
+      "NI_fengal_2024",
+      "NI_michaung_2023"
+    ],
+    "val_ids": [
+      "NI_midhili_2023"
+    ],
+    "test_ids": [
+      "NI_remal_2024"
+    ],
+    "unresolved_files": []
+  },
+  "blockers": [
+    "structured_surge_NI_dana_20241024_odisha.nc: incomplete hourly history or horizon",
+    "structured_surge_NI_fengal_20241130_puducherry.nc: incomplete hourly history or horizon",
+    "structured_surge_NI_michaung_20231204_andhra.nc: incomplete hourly history or horizon",
+    "structured_surge_NI_midhili_20231117_barisal.nc: incomplete hourly history or horizon",
+    "structured_surge_NI_remal_20240526_sundarbans.nc: incomplete hourly history or horizon"
+  ],
+  "seed": 42,
+  "epochs": 15,
+  "batch_size": 2,
+  "dt_seconds": 300.0,
+  "first_origin": 36,
+  "horizon_hours": 12,
+  "warm_start": false,
+  "runs": [
+    {
+      "mode": "direct",
+      "config_id": "A_data_no_rollout",
+      "pde_weight": 0.0,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/pilot/direct/A_data_no_rollout"
+    },
+    {
+      "mode": "direct",
+      "config_id": "B_pinn_no_rollout",
+      "pde_weight": 0.01,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/pilot/direct/B_pinn_no_rollout"
+    },
+    {
+      "mode": "direct",
+      "config_id": "C_data_pushforward",
+      "pde_weight": 0.0,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/pilot/direct/C_data_pushforward"
+    },
+    {
+      "mode": "direct",
+      "config_id": "D_pinn_pushforward",
+      "pde_weight": 0.01,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/pilot/direct/D_pinn_pushforward"
+    },
+    {
+      "mode": "residual",
+      "config_id": "A_data_no_rollout",
+      "pde_weight": 0.0,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/pilot/residual/A_data_no_rollout"
+    },
+    {
+      "mode": "residual",
+      "config_id": "B_pinn_no_rollout",
+      "pde_weight": 0.01,
+      "enable_pushforward": false,
+      "output": "results/continuation_20261216T0943Z/pilot/residual/B_pinn_no_rollout"
+    },
+    {
+      "mode": "residual",
+      "config_id": "C_data_pushforward",
+      "pde_weight": 0.0,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/pilot/residual/C_data_pushforward"
+    },
+    {
+      "mode": "residual",
+      "config_id": "D_pinn_pushforward",
+      "pde_weight": 0.01,
+      "enable_pushforward": true,
+      "output": "results/continuation_20261216T0943Z/pilot/residual/D_pinn_pushforward"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "updated_utc": "2026-12-16T07:26:53.911708+00:00",
+  "num_simulations": 1,
+  "num_cyclone_events": 0,
+  "num_calm_tide_baselines": 1,
+  "basins": {
+    "NI": 1
+  },
+  "hemispheres": {
+    "NH": 1,
+    "SH": 0
+  },
+  "static_layers": [
+    "bathymetry_bay_of_bengal.tif",
+    "srtm_puri.tif"
+  ],
+  "simulations": {
+    "20230112": {
+      "canonical_storm_id": "NI_calmtide_2023",
+      "catalog_event_id": "NI_tide_20230112_odisha",
+      "event_type": "calm_tide_baseline",
+      "is_cyclone_event": false,
+      "basin": "NI",
+      "hemisphere": "NH",
+      "patch_id": "odisha_ind",
+      "center_lat": 19.95059,
+      "center_lon": 86.00284,
+      "temporal_coverage": {
+        "timesteps": 186,
+        "t_start_utc": "2023-01-11T19:00:00.000000000",
+        "t_end_utc": "2023-01-19T12:00:00.000000000",
+        "dt_min_hr": 1.0,
+        "dt_max_hr": 1.0
+      },
+      "peak_water_level_m": 1.5059,
+      "max_wind_ms": 7.98,
+      "min_pressure_hpa": 1013.25,
+      "max_pressure_hpa": 1013.25,
+      "has_raw_unstructured": true,
+      "has_meteo_forcing": true,
+      "has_structured_tensor": true,
+      "coordinate_alignment": {
+        "checked": true,
+        "meteo_source_file": "wind_20230112.nc",
+        "max_dx_deg": 0.05384,
+        "max_dy_deg": 0.10041,
+        "aligned_within_1e4_deg": false
+      },
+      "variables": {
+        "topo": {
+          "source": "local_geotiffs (bathymetry_bay_of_bengal.tif + srtm_puri.tif)",
+          "physical_units": "m",
+          "datum": "vertical_elevation_negative_below_msl",
+          "is_fallback_or_synthetic": false,
+          "fallback_reason": null,
+          "min_val": -2515.1577,
+          "max_val": 1376.0144
+        },
+        "surge_h": {
+          "source": "NOAA STOFS-2D-Global / GESTOFS operational ADCIRC fields.cwl.nc (1714 unstructured nodes)",
+          "physical_units": "m",
+          "datum": "Model_MSL_combined_water_level (astronomical_tide + surge_combined)",
+          "is_fallback_or_synthetic": false,
+          "fallback_reason": null,
+          "min_val": -1.2125,
+          "max_val": 1.5059
+        },
+        "surge_u": {
+          "source": "2D_Poisson_continuity + Coriolis_Ekman_synthetic_solver (mesh_interpolator.py)",
+          "physical_units": "m s**-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": true,
+          "fallback_reason": "Raw unstructured ADCIRC u-vel/v-vel identically 0.0 (fields.cwl.vel.nc not downloaded)",
+          "min_val": -0.907,
+          "max_val": 0.7171
+        },
+        "surge_v": {
+          "source": "2D_Poisson_continuity + Coriolis_Ekman_synthetic_solver (mesh_interpolator.py)",
+          "physical_units": "m s**-1",
+          "datum": "depth_averaged_barotropic_velocity",
+          "is_fallback_or_synthetic": true,
+          "fallback_reason": "Raw unstructured ADCIRC u-vel/v-vel identically 0.0 (fields.cwl.vel.nc not downloaded)",
+          "min_val": -0.7178,
+          "max_val": 0.9575
+        },
+        "wind_u": {
+          "source": "ECMWF/ERA5/HOURLY via wind_20230112.nc",
+          "physical_units": "m s**-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "fallback_reason": null,
+          "min_val": -6.0924,
+          "max_val": 6.0572
+        },
+        "wind_v": {
+          "source": "ECMWF/ERA5/HOURLY via wind_20230112.nc",
+          "physical_units": "m s**-1",
+          "datum": "10m_above_surface",
+          "is_fallback_or_synthetic": false,
+          "fallback_reason": null,
+          "min_val": -7.7512,
+          "max_val": 6.845
+        },
+        "msl": {
+          "source": "constant_STD_ATM_PA_fallback",
+          "physical_units": "Pa",
+          "datum": "mean_sea_level_pressure",
+          "is_fallback_or_synthetic": true,
+          "fallback_reason": "Legacy wind_20230112.nc omitted pressure_msl; filled constant 101325.0 Pa",
+          "min_val": 101325.0,
+          "max_val": 101325.0
+        }
+      }
+    }
+  }
+}

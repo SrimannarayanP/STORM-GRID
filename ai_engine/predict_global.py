@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[0]))
 
 
 from config import (
-    CHECKPOINTS_DIR,
+    CHECKPOINTS_DIR, SUBSTEPS_PER_HOUR,
     DEFAULT_SPAN_DEG,
     FORECASTS_DIR,
     GRID_RES,
@@ -69,7 +69,7 @@ def run_global_forecast(
     grib_path: str | Path | None = None,
     synthetic_vmax_ms: float | None = None,
     allow_synthetic_topo: bool = False,
-    sub_steps_per_hr: int = 12,
+    sub_steps_per_hr: int = SUBSTEPS_PER_HOUR,
     checkpoint_path: Path | None = None,
 ) -> tuple[Path, Path]:
     """
@@ -79,6 +79,8 @@ def run_global_forecast(
     """
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    if sub_steps_per_hr != SUBSTEPS_PER_HOUR:
+        raise ValueError('Inference timestep mismatch')
     ckpt = Path(checkpoint_path) if checkpoint_path else resolve_best_checkpoint(CHECKPOINTS_DIR)
 
     model = RecurrentSurgeUNet(in_channels = IN_CHANNELS, out_channels = 3).to(device)
@@ -113,6 +115,10 @@ def run_global_forecast(
             start_date = start_date,
             synthetic_vmax_ms = synthetic_vmax_ms,
         )
+
+    if (forecast_hrs < 1 or len(times_np) != forecast_hrs + 1
+            or not np.all(np.diff(times_np) == np.timedelta64(1, 'h'))):
+        raise ValueError('Forecast forcing must include contiguous hourly timestamps')
 
     # 3. Initial ocean state [h0, u0, v0]
     h0, u0, v0, init_src = fetch_stofs_initial_ocean_state(

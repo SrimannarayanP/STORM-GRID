@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from config import (
     DEFAULT_PATCH,
+    SUBSTEPS_PER_HOUR,
     MAX_PRESSURE_DEFICIT,
     MAX_TOPO,
     MAX_WIND,
@@ -28,17 +29,7 @@ from config import (
 logging.basicConfig(level = logging.INFO, format = "%(asctime)s - [%(levelname)s] - %(message)s")
 
 
-# 4 dominant Doodson/NOAA astronomical tidal constituents (period_hours, longitudinal_species_m):
-# - M2 (12.4206012h, m = 2): Principal lunar semi-diurnal
-# - S2 (12.0000000h, m = 2): Principal solar semi-diurnal
-# - K1 (23.9344696h, m = 1): Lunisolar diurnal
-# - O1 (25.8193417h, m = 1): Principal lunar diurnal
-TIDAL_CONSTITUENTS = (
-    (12.4206012, 2),
-    (12.0000000, 2),
-    (23.9344696, 1),
-    (25.8193417, 1),
-)
+from models.harmonics import TIDAL_CONSTITUENTS, MIN_HISTORY_HOURS, origin_coefficients
 
 J2000_EPOCH = np.datetime64('2000-01-01T00:00:00')
 
@@ -69,7 +60,7 @@ def build_static_geo_np(topo: np.ndarray, patch: DomainPatch) -> np.ndarray:
     )
 
 
-def build_forcing_seq(static_geo: torch.Tensor, meteo_t0: torch.Tensor, meteo_t1: torch.Tensor, t0_hr, sub_steps_per_hr: int = 12) -> torch.Tensor:
+def build_forcing_seq(static_geo: torch.Tensor, meteo_t0: torch.Tensor, meteo_t1: torch.Tensor, t0_hr, sub_steps_per_hr: int = SUBSTEPS_PER_HOUR) -> torch.Tensor:
     """
         Builds scaled (Batch, sub_steps, 16, H, W) global forcing sequence:
             [0]    : bathy_scaled (topo / MAX_TOPO)
@@ -139,7 +130,10 @@ class HydroDataset(Dataset):
         Returns per-sample spherical spacings (dx_row_m, dy_m) alongside static_geo, meteo_seq, fluid_seq, & t_hrs_seq.
     """
 
-    def __init__(self, tensor_dir = TRAINING_TENSORS_DIR, rollout_hrs: int = 12, tensor_paths = None, max_cached_storms: int = 4):
+    def __init__(self, tensor_dir = TRAINING_TENSORS_DIR, rollout_hrs: int = 12, tensor_paths = None, max_cached_storms: int = 4,
+                 residual=False, matched_history=False):
+        self.residual = residual
+        first_origin = MIN_HISTORY_HOURS if residual or matched_history else 0
         self.tensor_paths = sorted(tensor_paths) if tensor_paths is not None else sorted(Path(tensor_dir).glob('structured*.nc'))
         self.rollout_hrs = rollout_hrs
         self.max_cached_storms = max_cached_storms
@@ -157,10 +151,14 @@ class HydroDataset(Dataset):
                     continue
 
                 time_steps = len(ds['time'])
-                for t_idx in range(time_steps - self.rollout_hrs):
+                if not np.all(np.diff(ds.time.values) == np.timedelta64(1, 'h')):
+                    raise ValueError(f'Non-hourly times in {file_path}')
+                if time_steps <= first_origin + self.rollout_hrs:
+                    raise ValueError(f'Insufficient history or horizon in {file_path}')
+                for t_idx in range(first_origin, time_steps - self.rollout_hrs):
                     self.samples.append((file_path, t_idx))
 
-        logging.info(f"Initialized global dataset: {len(self.tensor_paths)} storm(s) yielding {len(self.samples)} {self.rollout_hrs}h windows.")
+        logging.info(f"Initialized global dataset: {len(self.tensor_paths)} simulation file(s) yielding {len(self.samples)} {self.rollout_hrs}h windows.")
 
     def _get_storm_arrs(self, file_path: Path):
         """Bounded LRU cache (max 4 storms) keeping local RAM usage compact during multi-basin training."""
@@ -175,7 +173,10 @@ class HydroDataset(Dataset):
         with xr.open_dataset(file_path, engine = 'h5netcdf') as ds:
             patch = DomainPatch.from_dataset(ds)
             topo = np.nan_to_num(ds['topo'].values, nan = 0.0).astype(np.float32)
-            h_all = np.nan_to_num(ds['surge_h'].values, nan = 0.0).astype(np.float32)
+            h_all = ds['surge_h'].values.astype(np.float32)
+            if not np.isfinite(h_all[:, topo < 0]).all():
+                raise ValueError(f'Missing ocean elevation in {file_path}')
+            h_all = np.nan_to_num(h_all, nan=0.)
             u_all = np.nan_to_num(ds['surge_u'].values, nan = 0.0).astype(np.float32)
             v_all = np.nan_to_num(ds['surge_v'].values, nan = 0.0).astype(np.float32)
             wu_all = np.nan_to_num(ds['wind_u'].values, nan = 0.0).astype(np.float32)
@@ -219,7 +220,7 @@ class HydroDataset(Dataset):
 
         static_geo, meteo_all, fluid_all, t_hrs_all, dx_np, dy_np = self._get_storm_arrs(file_path)
 
-        return (
+        sample = (
             torch.from_numpy(static_geo),
             torch.from_numpy(meteo_all[t0:t_end]),
             torch.from_numpy(fluid_all[t0:t_end]),
@@ -227,6 +228,9 @@ class HydroDataset(Dataset):
             torch.from_numpy(dx_np),
             torch.from_numpy(dy_np),
         )
+        if self.residual:
+            return (*sample, origin_coefficients(t_hrs_all, fluid_all[:, 0], static_geo[0], t0))
+        return sample
 
 
 if __name__ == '__main__':

@@ -12,7 +12,29 @@ import logging, sys, time, torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
-from config import FORCING_CHANNELS, IN_CHANNELS
+from config import (FORCING_CHANNELS, IN_CHANNELS, DT_SECONDS, SUBSTEPS_PER_HOUR,
+                    MAX_TOPO, MAX_WIND, MAX_PRESSURE_DEFICIT, MAX_SURGE, MAX_VEL)
+from models.harmonics import MIN_HISTORY_HOURS, PERIODS
+
+
+def model_spec(mode):
+    return dict(version=1, mode=mode, dt_seconds=DT_SECONDS, substeps=SUBSTEPS_PER_HOUR,
+                scales=[MAX_TOPO, MAX_WIND, MAX_PRESSURE_DEFICIT, MAX_SURGE, MAX_VEL],
+                periods=PERIODS, min_history_hours=MIN_HISTORY_HOURS if mode == 'residual' else 0)
+
+
+def checkpoint_payload(model):
+    return dict(spec=model_spec(model.mode), state_dict=model.state_dict())
+
+
+def checkpoint_state(payload, mode):
+    if isinstance(payload, dict) and 'spec' in payload:
+        if payload['spec'] != model_spec(mode) or set(payload) != {'spec', 'state_dict'}:
+            raise ValueError('Incompatible checkpoint mode, timestep or normalization')
+        return payload['state_dict']
+    if mode != 'direct':
+        raise ValueError('Residual mode requires an explicitly compatible checkpoint')
+    return payload
 
 
 class DoubleConv(nn.Module):
@@ -101,9 +123,12 @@ class RecurrentSurgeUNet(nn.Module):
                                   + 3 fluid state channels [surge_h, surge_u, surge_v].
     """
 
-    def __init__(self, in_channels: int = IN_CHANNELS, out_channels: int = 3):
+    def __init__(self, in_channels: int = IN_CHANNELS, out_channels: int = 3, mode: str = "direct"):
         super().__init__()
 
+        if mode not in ('direct', 'residual'):
+            raise ValueError('Unknown prediction mode')
+        self.mode = mode
         self.in_channels = in_channels
         self.out_channels = out_channels
 
@@ -128,7 +153,7 @@ class RecurrentSurgeUNet(nn.Module):
 
         self.final_conv = nn.Conv2d(64, out_channels, kernel_size = 1)
 
-    def single_step_forward(self, curr_forces, curr_fluid, h_curr, c_curr):
+    def single_step_forward(self, curr_forces, curr_fluid, h_curr, c_curr, tide=None):
         """Predicts the micro-step residual delta (d_zeta, du, dv) added to curr_fluid."""
 
         x_t = torch.cat([curr_forces, curr_fluid], dim = 1)
@@ -154,18 +179,29 @@ class RecurrentSurgeUNet(nn.Module):
 
         wet_ocean_mask = (curr_forces[:, 0:1, :, :] < 0.0).float()
 
-        delta = 0.012*torch.tanh(self.final_conv(u3_out))*wet_ocean_mask
+        output = torch.tanh(self.final_conv(u3_out))
+        delta = 0.012*output*wet_ocean_mask
         next_fluid = torch.clamp(curr_fluid + delta, min = -1.0, max = 1.0)*wet_ocean_mask
 
+        if self.mode == 'residual':
+            # An absolute normalized height correction, with the same incremental u/v as direct mode.
+            total_h = (tide + output[:, :1].float()) * wet_ocean_mask
+            next_fluid = torch.cat((total_h, next_fluid[:, 1:]), dim=1)
         return next_fluid, h_next, c_next
 
-    def forward(self, forcing_sequence, initial_fluid_state, hidden_state = None, return_hidden: bool = False):
+    def forward(self, forcing_sequence, initial_fluid_state, hidden_state = None, return_hidden: bool = False, tide_scaled=None):
         """
             forcing_sequence: (Batch, Seq_Len, 16, H, W)
             initial_fluid_state: (Batch, 3, H, W) -> [h, u, v]
         """
 
         b, seq_len, _, h, w = forcing_sequence.size()
+
+        if self.mode == 'residual':
+            if tide_scaled is None or tide_scaled.shape != (b, seq_len, 1, h, w):
+                raise ValueError('Residual mode needs a causal tide for every substep')
+        elif tide_scaled is not None:
+            raise ValueError('Direct mode does not accept a tide baseline')
 
         if hidden_state is None:
             h_curr, c_curr = self.lstm_bottleneck.init_hidden(batch_size = b, image_size = (h//8, w//8), device = forcing_sequence.device)
@@ -183,10 +219,11 @@ class RecurrentSurgeUNet(nn.Module):
         for t in range(seq_len):
             curr_forces = forcing_sequence[:, t, :, :, :]
 
+            tide = tide_scaled[:, t] if tide_scaled is not None else None
             if use_chkpt:
-                curr_fluid, h_curr, c_curr = checkpoint(self.single_step_forward, curr_forces, curr_fluid, h_curr, c_curr, use_reentrant = False)
+                curr_fluid, h_curr, c_curr = checkpoint(self.single_step_forward, curr_forces, curr_fluid, h_curr, c_curr, tide, use_reentrant = False)
             else:
-                curr_fluid, h_curr, c_curr = self.single_step_forward(curr_forces, curr_fluid, h_curr, c_curr)
+                curr_fluid, h_curr, c_curr = self.single_step_forward(curr_forces, curr_fluid, h_curr, c_curr, tide)
 
             fluid_outputs.append(curr_fluid.unsqueeze(1))
 
@@ -209,9 +246,12 @@ def load_checkpoint_flexible(model: RecurrentSurgeUNet, ckpt_path: Path, device:
     """
 
     state = torch.load(ckpt_path, map_location = device, weights_only = True)
+    state = checkpoint_state(state, model.mode)
+    if any(not torch.is_tensor(v) or not torch.isfinite(v).all() for v in state.values()):
+        raise ValueError('Invalid checkpoint weights')
     first_key = 'down1.conv.0.weight'
 
-    if first_key in state and state[first_key].shape[1] == 14 and model.in_channels == 19:
+    if model.mode == 'direct' and first_key in state and state[first_key].shape[1] == 14 and model.in_channels == 19:
         old_w = state[first_key]
         new_w = torch.zeros((old_w.shape[0], 19, old_w.shape[2], old_w.shape[3]), dtype = old_w.dtype, device = old_w.device)
 

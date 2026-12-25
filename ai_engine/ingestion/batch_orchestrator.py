@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import xarray as xr
 
+import re
 import argparse, concurrent.futures, gc, logging, multiprocessing, s3fs, sys, warnings
 
 
@@ -30,8 +31,8 @@ MAX_STORMS = 12
 S3_CONFIG = {'connect_timeout': 30, 'read_timeout': 300, 'retries': {'max_attempts': 10, 'mode': 'adaptive'}}
 CLIENT_KWARGS = {'region_name': 'us-east-1', 'endpoint_url': 'https://s3.us-east-1.amazonaws.com'}
 
-# Global unstructured ADCIRC model prefixes in s3://noaa-gestofs-pds/ (excludes US-only estofs for global basin coverage)
-GLOBAL_S3_PREFIXES = ('stofs_2d_glo.', 'gestofs.')
+# NOAA also archived global products as estofs before the 2023 name change.
+GLOBAL_S3_PREFIXES = ('stofs_2d_glo.', 'estofs.', 'gestofs.')
 
 
 def discover_available_s3_events(bucket_name: str, candidate_events: list[StormEvent], blacklisted_keys: set[str]) -> list[tuple[StormEvent, str]]:
@@ -71,21 +72,55 @@ def discover_available_s3_events(bucket_name: str, candidate_events: list[StormE
     return discovered
 
 
+def _select_stofs_field_files(files: list[str]) -> dict[str, str | None]:
+    """Selects hourly combined water-level (cwl), velocity (cwl.vel), astronomical tide (htp), & surge residual (swl) NetCDFs."""
+
+    keys = set(files)
+    cwl = next((f for f in sorted(keys) if f.endswith('.fields.cwl.nc')), None)
+    result = {'cwl': cwl}
+    for name, kind in [('vel','cwl.vel'), ('htp','htp'), ('swl','swl'),
+                       ('nowcast','cwl.vel.nowcast'), ('forecast','cwl.vel.forecast')]:
+        key = cwl.removesuffix('cwl.nc') + kind + '.nc' if cwl else None
+        result[name] = key if key in keys else None
+    return result
+
+
+def _regional_fields(ds, names, indices, patch, x, y):
+    """Require the same regional mesh order, physical units and complete values."""
+    node_dim = ds.x.dims[0]
+    if (ds.x.attrs.get('units') != 'degrees_east' or ds.y.attrs.get('units') != 'degrees_north'
+            or not np.array_equal(patch.wrap_lon(ds.x.isel({node_dim:indices}).values), x)
+            or not np.array_equal(ds.y.isel({node_dim:indices}).values, y)):
+        raise ValueError('ADCIRC mesh mismatch')
+    fields = []
+    for name in names:
+        if ds[name].attrs.get('units') != ('m' if name == 'zeta' else 'm s-1'):
+            raise ValueError(f'Unexpected units in {name}')
+        arr = ds[name].transpose('time', node_dim).isel({node_dim:indices}).values.astype(np.float32)
+        if not np.isfinite(arr).all() or np.any(abs(arr) > (50 if name == 'zeta' else 25)):
+            raise ValueError(f'Invalid or missing {name}')
+        fields.append(arr)
+    return fields
+
+
+def _read_companions(fs, paths, names, times, *mesh):
+    parts, stamps = [], []
+    for path in paths:
+        with fs.open(path, 'rb') as src, xr.open_dataset(src, engine='h5netcdf',
+                drop_variables=['nvel','nope','nbou','element']) as ds:
+            stamps.append(ds.time.values)
+            parts.append(_regional_fields(ds, names, *mesh))
+    if not np.array_equal(np.concatenate(stamps), times):
+        raise ValueError('ADCIRC companion time mismatch')
+    return [np.concatenate(arrays) for arrays in zip(*parts)]
+
+
 def _select_cwl_and_vel_files(files: list[str]) -> tuple[str | None, str | None]:
-    """Selects the hourly water-level (cwl) NetCDF & optional companion barotropic velocity (cwl.vel) NetCDF."""
+    """Backward-compatible wrapper returning (cwl_file, vel_file)."""
 
-    nc_all = sorted(f for f in files if f.endswith('.nc') and 'max' not in f and 'points' not in f)
+    selected = _select_stofs_field_files(files)
 
-    cwl_candidates = [f for f in nc_all if 'fields.cwl' in f and 'vel' not in f]
-    if not cwl_candidates:
-        cwl_candidates = [f for f in nc_all if 'cwl' in f and 'vel' not in f]
-
-    vel_candidates = [f for f in nc_all if 'fields.cwl.vel' in f or ('cwl' in f and 'vel' in f)]
-
-    cwl_file = cwl_candidates[0] if cwl_candidates else None
-    vel_file = vel_candidates[0] if vel_candidates else None
-
-    return cwl_file, vel_file
+    return selected['cwl'], selected['vel']
 
 
 def process_storm_tensor(event: StormEvent, s3_dir_path: str, output_dir: Path) -> tuple[str, str, str]:
@@ -110,7 +145,11 @@ def process_storm_tensor(event: StormEvent, s3_dir_path: str, output_dir: Path) 
 
             return 'FAILED', event.event_id, f"Failed {event.event_id}: AWS Network Timeout/Err - {e}"
 
-        target_cwl_file, target_vel_file = _select_cwl_and_vel_files(files)
+        field_files = _select_stofs_field_files(files)
+        target_cwl_file = field_files['cwl']
+        target_vel_file = field_files['vel']
+        target_htp_file = field_files['htp']
+        target_swl_file = field_files['swl']
 
         if not target_cwl_file:
 
@@ -152,50 +191,66 @@ def process_storm_tensor(event: StormEvent, s3_dir_path: str, output_dir: Path) 
 
                 del raw_x, raw_y, wrapped_x, mask
 
-                node_dim = ds['x'].dims[0]
-                time_series = ds['time'].values
-                masked_zeta = ds['zeta'].isel({node_dim: node_indices}).values.astype(np.float32)
-                # Filter unmasked dry-node sentinel values (e.g. -99999m)
-                masked_zeta = np.where(np.abs(masked_zeta) > 50.0, np.nan, masked_zeta)
-
-                has_inline_vel = ('u-vel' in ds.data_vars) and ('v-vel' in ds.data_vars)
+                time_series = ds.time.values
+                hour = re.search(r'\.t(00|06|12|18)z\.', target_cwl_file)
+                date = event.date_str
+                if not hour:
+                    raise ValueError('Missing forecast cycle')
+                cycle = np.datetime64(f'{date[:4]}-{date[4:6]}-{date[6:]}T{hour[1]}')
+                if not np.array_equal(time_series, cycle + np.arange(-5,181).astype('timedelta64[h]')):
+                    raise ValueError('Incomplete or misaligned ADCIRC cycle')
+                mesh = (node_indices, patch, pts_x, pts_y)
+                masked_zeta, = _regional_fields(ds, ('zeta',), *mesh)
+                has_inline_vel = 'u-vel' in ds and 'v-vel' in ds
                 if has_inline_vel:
-                    masked_u = ds['u-vel'].isel({node_dim: node_indices}).values.astype(np.float32)
-                    masked_v = ds['v-vel'].isel({node_dim: node_indices}).values.astype(np.float32)
-                else:
-                    masked_u = np.zeros_like(masked_zeta, dtype = np.float32)
-                    masked_v = np.zeros_like(masked_zeta, dtype = np.float32)
+                    masked_u, masked_v = _regional_fields(ds, ('u-vel','v-vel'), *mesh)
 
-        # Pull true ADCIRC depth-averaged velocities from companion fields.cwl.vel.nc when published alongside fields.cwl.nc
-        if (not has_inline_vel) and target_vel_file:
-            try:
-                with fs.open(target_vel_file, 'rb') as vf:
-                    with xr.open_dataset(vf, engine = 'h5netcdf', drop_variables = ['nvel', 'nope', 'nbou', 'element']) as vds:
-                        if 'u-vel' in vds.data_vars and 'v-vel' in vds.data_vars:
-                            v_node_dim = vds['u-vel'].dims[-1]
-                            u_raw = vds['u-vel'].isel({v_node_dim: node_indices}).values.astype(np.float32)
-                            v_raw = vds['v-vel'].isel({v_node_dim: node_indices}).values.astype(np.float32)
-                            t_min = min(masked_zeta.shape[0], u_raw.shape[0])
-                            masked_u[:t_min] = np.where(np.abs(u_raw[:t_min]) > 25.0, 0.0, np.nan_to_num(u_raw[:t_min], nan = 0.0))
-                            masked_v[:t_min] = np.where(np.abs(v_raw[:t_min]) > 25.0, 0.0, np.nan_to_num(v_raw[:t_min], nan = 0.0))
-            except Exception as vel_err:
-                logging.info(f"[{event.event_id}] Companion vel slice unavailable ({vel_err}); mesh_interpolator will solve Poisson+Ekman currents.")
+        velocity_paths = [target_vel_file] if target_vel_file else []
+        if not velocity_paths and field_files['nowcast'] and field_files['forecast']:
+            velocity_paths = [field_files['nowcast'], field_files['forecast']]
+        if not has_inline_vel:
+            if velocity_paths:
+                masked_u, masked_v = _read_companions(fs, velocity_paths, ('u-vel','v-vel'), time_series, *mesh)
+            else:
+                masked_u, masked_v = np.zeros_like(masked_zeta), np.zeros_like(masked_zeta)
+        has_true_vel = bool((has_inline_vel or velocity_paths) and (masked_u.any() or masked_v.any()))
 
-        masked_u = np.where(np.abs(masked_u) > 25.0, 0.0, np.nan_to_num(masked_u, nan = 0.0))
-        masked_v = np.where(np.abs(masked_v) > 25.0, 0.0, np.nan_to_num(masked_v, nan = 0.0))
+        data_vars = {
+            'zeta': (['time', 'node'], masked_zeta),
+            'u-vel': (['time', 'node'], masked_u),
+            'v-vel': (['time', 'node'], masked_v),
+            'x': (['node'], pts_x),
+            'y': (['node'], pts_y),
+        }
+
+        for extra_key, extra_s3, out_var in (('htp', target_htp_file, 'zeta_htp'), ('swl', target_swl_file, 'zeta_swl')):
+            if extra_s3:
+                try:
+                    e_out, = _read_companions(fs, [extra_s3], ('zeta',), time_series, *mesh)
+                    data_vars[out_var] = (['time','node'], e_out)
+                except Exception as ex_err:
+                    logging.info(f"[{event.event_id}] Optional companion {extra_key} unavailable ({ex_err}).")
+
+        attrs = event.to_metadata()
+        attrs.update({
+            's3_cwl_uri': f"s3://{target_cwl_file}",
+            's3_vel_uri': ','.join('s3://'+k for k in ([target_cwl_file] if has_inline_vel else velocity_paths)),
+            'adcirc_cycle_utc': str(cycle.astype('datetime64[s]'))+'Z',
+            'elevation_datum': 'Model_MSL_combined_water_level',
+            'has_true_adcirc_vel': int(has_true_vel),
+            'has_htp_tide': int('zeta_htp' in data_vars),
+            'has_swl_surge': int('zeta_swl' in data_vars),
+        })
 
         processed_ds = xr.Dataset(
-            {
-                'zeta': (['time', 'node'], masked_zeta),
-                'u-vel': (['time', 'node'], masked_u),
-                'v-vel': (['time', 'node'], masked_v),
-                'x': (['node'], pts_x),
-                'y': (['node'], pts_y),
-            },
+            data_vars,
             coords = {'time': time_series},
-            attrs = event.to_metadata()
+            attrs = attrs
         )
 
+        for k in processed_ds.data_vars:
+            processed_ds[k].attrs['units'] = {'x':'degrees_east', 'y':'degrees_north',
+                    'u-vel':'m s-1','v-vel':'m s-1'}.get(k, 'm')
         processed_ds.to_netcdf(output_path, engine = 'h5netcdf', encoding = {v: NC_COMP for v in processed_ds.data_vars})
 
         gc.collect()

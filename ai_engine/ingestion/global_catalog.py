@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-import io, json, logging, requests, sys
+import io, json, logging, re, requests, sys
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -51,6 +51,11 @@ class StormEvent:
 
         return self.patch.hemisphere
 
+    @property
+    def event_type(self) -> str:
+
+        return 'calm_tide_baseline' if self.is_baseline else 'cyclone'
+
     def to_metadata(self) -> dict:
         meta = self.patch.to_attrs()
         meta.update({
@@ -59,7 +64,8 @@ class StormEvent:
             'basin': self.basin,
             'date_str': self.date_str,
             'category_note': self.category_note,
-            'is_baseline': int(self.is_baseline)
+            'is_baseline': int(self.is_baseline),
+            'event_type': self.event_type,
         })
 
         return meta
@@ -71,7 +77,7 @@ def _evt(event_id: str, name: str, basin: str, date_str: str, patch_id: str, lat
     return StormEvent(event_id = event_id, storm_name = name, basin = basin, date_str = date_str, patch = patch, category_note = note, is_baseline = baseline)
 
 
-# Curated 48-event global multi-basin catalog (2021-2024, aligned with NOAA STOFS-2D-Global / GESTOFS S3 availability)
+# Curated 52-event global multi-basin catalog (2021-2024, aligned with NOAA STOFS-2D-Global / GESTOFS S3 availability)
 # Spans all 6 WMO cyclone basins, both hemispheres (NH f > 0 & SH f < 0), high-lat (>60N) coasts, +/-180 antimeridian crossings, & diverse tidal regimes.
 GLOBAL_SEED_CATALOG: tuple[StormEvent, ...] = (
     # --- 1. North Atlantic (NA) ---
@@ -105,14 +111,18 @@ GLOBAL_SEED_CATALOG: tuple[StormEvent, ...] = (
     _evt('WP_rai_20211216_visayas', 'Rai', 'WP', '20211216', 'surigao_cebu_phl', 10.1, 125.2, 'Cat-5 Philippine archipelago channel surge'),
 
     # --- 4. North Indian Ocean (NI - Bay of Bengal & Arabian Sea) ---
+    _evt('NI_fengal_20241130_puducherry', 'Fengal', 'NI', '20241130', 'puducherry_tn_ind', 12.0, 80.0, 'Cyclonic Storm Coromandel / Puducherry shelf surge'),
     _evt('NI_dana_20241024_odisha', 'Dana', 'NI', '20241024', 'odisha_ind', 20.0, 86.0, 'Odisha / Dhamra landfall peak surge'),
     _evt('NI_remal_20240526_sundarbans', 'Remal', 'NI', '20240526', 'sundarbans_bgd', 21.8, 89.2, 'Northern Bay of Bengal funnel macro-tidal surge'),
     _evt('NI_michaung_20231204_andhra', 'Michaung', 'NI', '20231204', 'nellore_ap_ind', 15.2, 80.3, 'Western Bay of Bengal east-facing coast surge'),
+    _evt('NI_midhili_20231117_barisal', 'Midhili', 'NI', '20231117', 'barisal_meghna_bgd', 21.9, 90.2, 'Cyclonic Storm Meghna estuary macro-tidal surge'),
+    _evt('NI_hamoon_20231024_chittagong', 'Hamoon', 'NI', '20231024', 'chittagong_coxs_bgd', 21.8, 91.9, 'Very Severe Cyclonic Storm eastern BoB surge'),
     _evt('NI_tej_20231023_almahrah', 'Tej', 'NI', '20231023', 'almahrah_yem', 16.2, 52.3, 'Arabian Sea western boundary surge'),
     _evt('NI_biparjoy_20230615_kutch', 'Biparjoy', 'NI', '20230615', 'kutch_guj_ind', 23.1, 68.7, 'Eastern Arabian Sea macro-tidal Gulf of Kutch surge'),
     _evt('NI_mocha_20230514_rakhine', 'Mocha', 'NI', '20230514', 'sittwe_rakhine_mmr', 20.1, 92.9, 'Cat-5 Eastern Bay of Bengal west-facing coast surge'),
+    _evt('NI_sitrang_20221024_barisal', 'Sitrang', 'NI', '20221024', 'tinkona_barisal_bgd', 22.0, 90.4, 'Cyclonic Storm northern Bay of Bengal funnel surge'),
     _evt('NI_tide_20240115_odisha', 'CalmTide_BoB', 'NI', '20240115', 'odisha_ind', 20.0, 86.0, 'Winter calm semi-diurnal tide baseline', True),
-    _evt('NI_tide_20230112_odisha', 'CalmTide_Legacy', 'NI', '20230112', 'odisha_ind', 20.0, 86.0, 'Existing local baseline storm/tide cube', True),
+    _evt('NI_tide_20230112_odisha', 'CalmTide_Legacy', 'NI', '20230112', 'odisha_ind', 20.0, 86.0, 'Existing local calm astronomical tide baseline cube (non-cyclone)', True),
 
     # --- 5. South Indian Ocean (SI - Southern Hemisphere, f < 0) ---
     _evt('SI_chido_20241214_mayotte', 'Chido', 'SI', '20241214', 'mayotte_moz_chan', -12.9, 45.1, 'Mozambique Channel intense cyclone surge (SH)'),
@@ -343,6 +353,225 @@ def stratified_train_val_split(tensor_paths: list[Path], val_fraction: float = 0
         val_files.append(train_files.pop(-1))
 
     return sorted(train_files), sorted(val_files)
+
+
+def _canonical_token(basin: str, raw_name: str, year: str) -> str:
+    clean = raw_name.strip().lower()
+    clean = re.sub(r'_(?:i|ii|iii|iv|ex|dateline)$', '', clean)
+    clean = re.sub(r'[^a-z0-9]', '', clean)
+    if clean.startswith('calmtide') or clean == 'tide':
+        clean = 'calmtide'
+    return f"{basin.upper()}_{clean}_{year}"
+
+
+def resolve_canonical_storm_group(nc_path: Path) -> dict:
+    """
+        Resolves any structured/unstructured simulation file to a canonical storm group ID,
+        collapsing multi-landfall suffixes & legacy aliases and flagging unresolved files.
+    """
+
+    nc_path = Path(nc_path)
+    stem = nc_path.stem.replace('structured_surge_', '').replace('unstructured_surge_', '')
+    attrs = {}
+    if nc_path.exists():
+        try:
+            with xr.open_dataset(nc_path, engine = 'h5netcdf') as ds:
+                attrs = dict(ds.attrs)
+        except Exception:
+            attrs = {}
+
+    patch_id = str(attrs.get('patch_id', ''))
+    event_id_attr = str(attrs.get('event_id', '')).strip()
+    storm_name_attr = str(attrs.get('storm_name', '')).strip()
+    basin_attr = str(attrs.get('basin', '')).strip().upper()
+    date_attr = str(attrs.get('date_str', '')).strip()
+
+    catalog = get_catalog_events()
+    by_id = {ev.event_id: ev for ev in catalog}
+    by_date_patch = {(ev.date_str, ev.patch.patch_id): ev for ev in catalog}
+
+    if event_id_attr in by_id:
+        ev = by_id[event_id_attr]
+        return {
+            'path': nc_path,
+            'file': nc_path.name,
+            'canonical_storm_id': _canonical_token(ev.basin, ev.storm_name, ev.date_str[:4]),
+            'catalog_event_id': ev.event_id,
+            'basin': ev.basin,
+            'hemisphere': ev.hemisphere,
+            'is_baseline': ev.is_baseline,
+            'resolution_status': 'resolved_exact_catalog',
+        }
+
+    if stem in by_id:
+        ev = by_id[stem]
+        return {
+            'path': nc_path,
+            'file': nc_path.name,
+            'canonical_storm_id': _canonical_token(ev.basin, ev.storm_name, ev.date_str[:4]),
+            'catalog_event_id': ev.event_id,
+            'basin': ev.basin,
+            'hemisphere': ev.hemisphere,
+            'is_baseline': ev.is_baseline,
+            'resolution_status': 'resolved_exact_catalog',
+        }
+
+    if (stem, patch_id) in by_date_patch:
+        ev = by_date_patch[(stem, patch_id)]
+        return {
+            'path': nc_path,
+            'file': nc_path.name,
+            'canonical_storm_id': _canonical_token(ev.basin, ev.storm_name, ev.date_str[:4]),
+            'catalog_event_id': ev.event_id,
+            'basin': ev.basin,
+            'hemisphere': ev.hemisphere,
+            'is_baseline': ev.is_baseline,
+            'resolution_status': 'resolved_legacy_alias',
+        }
+
+    m = re.match(r'^([A-Z]{2})_([a-zA-Z0-9]+)_(\d{8})(?:_.*)?$', stem)
+    if m:
+        basin, sname, yyyymmdd = m.group(1), m.group(2), m.group(3)
+        hemi = 'SH' if basin in ('SI', 'SP') else 'NH'
+        is_base = bool(int(attrs.get('is_baseline', 1 if sname.lower().startswith('tide') else 0)))
+        return {
+            'path': nc_path,
+            'file': nc_path.name,
+            'canonical_storm_id': _canonical_token(basin, sname, yyyymmdd[:4]),
+            'catalog_event_id': stem,
+            'basin': basin,
+            'hemisphere': hemi,
+            'is_baseline': is_base,
+            'resolution_status': 'resolved_parsed_id',
+        }
+
+    if storm_name_attr and basin_attr and len(date_attr) >= 4:
+        hemi = 'SH' if basin_attr in ('SI', 'SP') else 'NH'
+        is_base = bool(int(attrs.get('is_baseline', 0)))
+        return {
+            'path': nc_path,
+            'file': nc_path.name,
+            'canonical_storm_id': _canonical_token(basin_attr, storm_name_attr, date_attr[:4]),
+            'catalog_event_id': event_id_attr or stem,
+            'basin': basin_attr,
+            'hemisphere': hemi,
+            'is_baseline': is_base,
+            'resolution_status': 'resolved_attrs',
+        }
+
+    basin_fb, hemi_fb = infer_file_basin_and_hemisphere(nc_path) if nc_path.exists() else ('UNKNOWN', 'UNKNOWN')
+    return {
+        'path': nc_path,
+        'file': nc_path.name,
+        'canonical_storm_id': f"UNRESOLVED_{stem}",
+        'catalog_event_id': None,
+        'basin': basin_fb,
+        'hemisphere': hemi_fb,
+        'is_baseline': False,
+        'resolution_status': 'unresolved',
+    }
+
+
+def split_by_canonical_storm_id(
+    tensor_paths: list[Path],
+    val_fraction: float = 0.2,
+    test_fraction: float = 0.2,
+    exclude_unresolved: bool = True,
+) -> tuple[list[Path], list[Path], list[Path], dict]:
+    """
+        Splits simulation tensors into disjoint (train, val, test) sets grouped strictly by
+        canonical_storm_id before windowing, preventing storm leakage across splits.
+    """
+
+    paths = sorted(Path(p) for p in tensor_paths)
+    groups: dict[str, list[dict]] = {}
+    unresolved_files: list[str] = []
+
+    for p in paths:
+        info = resolve_canonical_storm_group(p)
+        if info['resolution_status'] == 'unresolved':
+            unresolved_files.append(info['file'])
+            if exclude_unresolved:
+                raise ValueError(f"Unresolved canonical storm ID for '{info['file']}'; cannot guarantee leak-free split.")
+        groups.setdefault(info['canonical_storm_id'], []).append(info)
+
+    group_keys = sorted(groups.keys())
+    n_groups = len(group_keys)
+
+    if n_groups == 0:
+        return [], [], [], {'canonical_groups': {}, 'train_ids': [], 'val_ids': [], 'test_ids': [], 'unresolved_files': unresolved_files}
+
+    if n_groups == 1:
+        g0 = group_keys[0]
+        train_files = sorted(x['path'] for x in groups[g0])
+        return train_files, [], [], {
+            'canonical_groups': {g0: [x['file'] for x in groups[g0]]},
+            'train_ids': [g0],
+            'val_ids': [],
+            'test_ids': [],
+            'unresolved_files': unresolved_files,
+        }
+
+    if n_groups == 2:
+        g0, g1 = group_keys
+        train_files = sorted(x['path'] for x in groups[g0])
+        val_files = sorted(x['path'] for x in groups[g1])
+        return train_files, val_files, [], {
+            'canonical_groups': {k: [x['file'] for x in groups[k]] for k in group_keys},
+            'train_ids': [g0],
+            'val_ids': [g1],
+            'test_ids': [],
+            'unresolved_files': unresolved_files,
+        }
+
+    # Group by (hemisphere, basin, is_baseline) for stratified allocation of canonical storm groups
+    buckets: dict[str, list[str]] = {}
+    for cid in group_keys:
+        rep = groups[cid][0]
+        b_key = f"{rep['hemisphere']}_{rep['basin']}_{int(rep['is_baseline'])}"
+        buckets.setdefault(b_key, []).append(cid)
+
+    ordered_groups: list[str] = []
+    bucket_keys = sorted(buckets.keys())
+    idx = 0
+    while len(ordered_groups) < n_groups:
+        for bk in bucket_keys:
+            if idx < len(buckets[bk]):
+                ordered_groups.append(buckets[bk][idx])
+        idx += 1
+
+    n_val = max(1, int(round(n_groups * val_fraction))) if val_fraction > 0 else 0
+    n_test = max(1, int(round(n_groups * test_fraction))) if test_fraction > 0 else 0
+    while (n_val + n_test) >= n_groups:
+        if n_test > 1:
+            n_test -= 1
+        elif n_val > 1:
+            n_val -= 1
+        elif n_test == 1 and n_groups <= 2:
+            n_test = 0
+        else:
+            break
+
+    n_train = n_groups - n_val - n_test
+    train_ids = ordered_groups[:n_train]
+    val_ids = ordered_groups[n_train:n_train + n_val]
+    test_ids = ordered_groups[n_train + n_val:]
+
+    assert not (set(train_ids) & set(val_ids))
+    assert not (set(train_ids) & set(test_ids))
+    assert not (set(val_ids) & set(test_ids))
+
+    train_files = sorted(x['path'] for cid in train_ids for x in groups[cid])
+    val_files = sorted(x['path'] for cid in val_ids for x in groups[cid])
+    test_files = sorted(x['path'] for cid in test_ids for x in groups[cid])
+
+    return train_files, val_files, test_files, {
+        'canonical_groups': {k: [x['file'] for x in groups[k]] for k in group_keys},
+        'train_ids': train_ids,
+        'val_ids': val_ids,
+        'test_ids': test_ids,
+        'unresolved_files': unresolved_files,
+    }
 
 
 if __name__ == '__main__':

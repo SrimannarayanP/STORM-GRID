@@ -74,21 +74,30 @@ def fetch_open_meteo_meteo_cube(patch: DomainPatch, raw_times: pd.DatetimeIndex)
     for idx, rec in enumerate(records):
         iy, ix = divmod(idx, 5)
         hourly = rec['hourly']
+        units = rec.get('hourly_units', {})
+        if (rec.get('utc_offset_seconds') != 0 or units.get('pressure_msl') != 'hPa'
+                or units.get('wind_speed_10m') != 'm/s' or units.get('wind_direction_10m') != '°'
+                or not api_times.equals(pd.to_datetime(hourly['time']))):
+            raise ValueError('Unexpected weather units, time axis or UTC offset')
         wspd = np.asarray(hourly['wind_speed_10m'], dtype = np.float32)
         wdir_deg = np.asarray(hourly['wind_direction_10m'], dtype = np.float32)
         p_hpa = np.asarray(hourly['pressure_msl'], dtype = np.float32)
 
         # Meteorological wind direction (deg FROM which wind blows) -> oceanographic vector components (TOWARD East u, North v)
         rad = np.deg2rad(wdir_deg)
-        u_lat_lon[:, iy, ix] = -np.nan_to_num(wspd, nan = 0.0)*np.sin(rad)
-        v_lat_lon[:, iy, ix] = -np.nan_to_num(wspd, nan = 0.0)*np.cos(rad)
-        msl_lat_lon[:, iy, ix] = np.nan_to_num(p_hpa, nan = 1013.25)*100.0
+        u_lat_lon[:, iy, ix] = -wspd*np.sin(rad)
+        v_lat_lon[:, iy, ix] = -wspd*np.cos(rad)
+        msl_lat_lon[:, iy, ix] = p_hpa*100.0
 
     # Align timestamps onto exact storm raw_times
-    time_indexer = api_times.get_indexer(raw_times, method = 'nearest')
+    time_indexer = api_times.get_indexer(raw_times)
+    if np.any(time_indexer < 0):
+        raise ValueError('Weather archive lacks requested timestamps')
     u_sel = u_lat_lon[time_indexer]
     v_sel = v_lat_lon[time_indexer]
     msl_sel = msl_lat_lon[time_indexer]
+    if not all(np.isfinite(v).all() for v in (u_sel, v_sel, msl_sel)):
+        raise ValueError('Missing weather values')
 
     target_lat, target_lon = patch.grid_1d()
     tgt_y, tgt_x = np.meshgrid(target_lat, target_lon, indexing = 'ij')
@@ -309,6 +318,7 @@ class GEEDataFetcher:
 
         target_lat, target_lon = patch.grid_1d()
         u_bands = v_bands = msl_bands = None
+        weather_source = 'GEE ERA5 reanalysis'
 
         if self.ee is not None:
             ee = self.ee
@@ -319,44 +329,44 @@ class GEEDataFetcher:
                 logging.info(f"[{event_tag}] Querying GEE ECMWF/ERA5/HOURLY (wind_10m + msl) from {t_start} to {t_end} ({num_t} steps)...")
                 era5_col = (
                     ee.ImageCollection('ECMWF/ERA5/HOURLY')
-                    .filterDate(t_start, t_end)
+                    .filterDate(t_start, t_end).sort('system:time_start')
                     .select(['u_component_of_wind_10m', 'v_component_of_wind_10m', 'mean_sea_level_pressure'])
                 )
 
                 if era5_col.size().getInfo() > 0:
+                    dates = pd.to_datetime(era5_col.aggregate_array('system:time_start').getInfo(), unit='ms', utc=True)
+                    if not np.array_equal(dates.tz_localize(None).values, raw_times.values):
+                        raise ValueError('ERA5 timestamps do not match ADCIRC')
                     multiband_img = era5_col.toBands()
-                    data = self._sample_patch_from_gee_image(multiband_img, patch, scale = 10000, fill_nan = 0.0)
+                    data = self._sample_patch_from_gee_image(multiband_img, patch, scale = 10000, fill_nan = None)
+                    if data.shape[0] != 3*num_t or not np.isfinite(data).all() or (data[2::3] < 50000).any():
+                        raise ValueError('Incomplete ERA5 fields')
 
                     # toBands() alternates [t0_u, t0_v, t0_msl, t1_u, t1_v, t1_msl, ...]
                     u_bands = data[0::3, :, :]
                     v_bands = data[1::3, :, :]
                     msl_bands = data[2::3, :, :]
-                    msl_bands = np.where(msl_bands < 50_000.0, STD_ATM_PA, msl_bands)
                 else:
                     logging.warning(f"[{event_tag}] GEE ECMWF/ERA5/HOURLY has 0 bands for {t_start}..{t_end}; switching to Open-Meteo ERA5.")
             except Exception as era5_err:
                 logging.warning(f"[{event_tag}] GEE ERA5 query failed ({era5_err}); switching to Open-Meteo ERA5.")
 
         if u_bands is None:
+            weather_source = "Open-Meteo ERA5 reanalysis"
             u_bands, v_bands, msl_bands = fetch_open_meteo_meteo_cube(patch, raw_times)
-
-        def _fit_t(arr: np.ndarray) -> np.ndarray:
-            if arr.shape[0] < num_t:
-                pad_len = num_t - arr.shape[0]
-
-                return np.pad(arr, ((0, pad_len), (0, 0), (0, 0)), mode = 'edge').astype(np.float32)
-
-            return arr[:num_t].astype(np.float32)
 
         meteo_ds = xr.Dataset(
             {
-                'wind_u': (['time', 'y', 'x'], _fit_t(u_bands)),
-                'wind_v': (['time', 'y', 'x'], _fit_t(v_bands)),
-                'msl': (['time', 'y', 'x'], _fit_t(msl_bands)),
+                'wind_u': (['time', 'y', 'x'], u_bands.astype(np.float32)),
+                'wind_v': (['time', 'y', 'x'], v_bands.astype(np.float32)),
+                'msl': (['time', 'y', 'x'], msl_bands.astype(np.float32)),
             },
             coords = {'time': raw_times.values, 'y': (['y'], target_lat), 'x': (['x'], target_lon)},
             attrs = patch.to_attrs()
         )
+        meteo_ds.attrs.update(weather_source=weather_source, weather_cycle_utc='not_applicable_reanalysis')
+        for k in meteo_ds.data_vars:
+            meteo_ds[k].attrs['units'] = 'Pa' if k == 'msl' else 'm s-1'
         meteo_ds.to_netcdf(out_meteo_nc, engine = 'h5netcdf', encoding = {v: NC_COMP for v in meteo_ds.data_vars})
 
         logging.info(f"[{event_tag}] Saved 256x256 global ERA5 wind+pressure cube: {out_meteo_nc.name}")

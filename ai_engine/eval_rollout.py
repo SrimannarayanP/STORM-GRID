@@ -15,8 +15,8 @@ import argparse, logging, sys, torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[0]))
 
 
-from config import CHECKPOINTS_DIR, IN_CHANNELS, MAX_SURGE, MAX_VEL, PROCESSED_DIR, STD_ATM_PA, TRAINING_TENSORS_DIR, DomainPatch
-from ingestion.global_catalog import infer_file_basin_and_hemisphere, stratified_train_val_split
+from config import SUBSTEPS_PER_HOUR, CHECKPOINTS_DIR, IN_CHANNELS, MAX_SURGE, MAX_VEL, PROCESSED_DIR, STD_ATM_PA, TRAINING_TENSORS_DIR, DomainPatch
+from ingestion.global_catalog import infer_file_basin_and_hemisphere, split_by_canonical_storm_id
 from models.surge_dataset import J2000_EPOCH, build_forcing_seq, build_static_geo_np
 from models.surge_unet import RecurrentSurgeUNet, load_checkpoint_flexible, resolve_best_checkpoint
 
@@ -29,11 +29,15 @@ def eval_single_storm_rollout(
     model: RecurrentSurgeUNet,
     device: torch.device,
     rollout_hrs: int = 24,
-    sub_steps_per_hr: int = 12,
+    sub_steps_per_hr: int = SUBSTEPS_PER_HOUR,
     start_t: int = 0,
     save_plot: bool = True,
 ) -> dict:
+    if sub_steps_per_hr != SUBSTEPS_PER_HOUR:
+        raise ValueError('Inference timestep mismatch')
     with xr.open_dataset(test_file, engine = 'h5netcdf') as ds:
+        if not np.all(np.diff(ds.time.values) == np.timedelta64(1, 'h')):
+            raise ValueError('Expected hourly reference data')
         patch = DomainPatch.from_dataset(ds)
         topo = np.nan_to_num(ds['topo'].values, nan = 0.0).astype(np.float32)
         surge_h = np.nan_to_num(ds['surge_h'].values, nan = 0.0).astype(np.float32)
@@ -129,7 +133,7 @@ def eval_single_storm_rollout(
     return {'file': test_file.name, 'basin': basin, 'hemisphere': hemi, 'rmse_cm': final_rmse_cm, 'mae_cm': final_mae_cm}
 
 
-def eval_24h_rollout(rollout_hrs: int = 24, sub_steps_per_hr: int = 12, start_t: int = 0, target_file: str | None = None, eval_all_val: bool = False):
+def eval_24h_rollout(rollout_hrs: int = 24, sub_steps_per_hr: int = SUBSTEPS_PER_HOUR, start_t: int = 0, target_file: str | None = None, eval_all_val: bool = False):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     latest_chkpt = resolve_best_checkpoint(CHECKPOINTS_DIR)
 
@@ -149,12 +153,13 @@ def eval_24h_rollout(rollout_hrs: int = 24, sub_steps_per_hr: int = 12, start_t:
                 raise FileNotFoundError(f"No structured tensor matching '{target_file}' in {TRAINING_TENSORS_DIR}.")
             cand = matches[0]
         files_to_eval = [cand]
-    elif eval_all_val and len(tensor_files) >= 2:
-        _, val_files = stratified_train_val_split(tensor_files, val_fraction = 0.2)
-        files_to_eval = val_files
     else:
-        _, val_files = stratified_train_val_split(tensor_files, val_fraction = 0.2)
-        files_to_eval = [val_files[-1]] if val_files else [tensor_files[-1]]
+        _, val_files, _, _ = split_by_canonical_storm_id(tensor_files)
+        if eval_all_val and not val_files:
+            raise ValueError('No held-out validation groups')
+        if not val_files:
+            logging.warning('No validation groups. Using an exploratory in-sample example.')
+        files_to_eval = val_files if eval_all_val else [(val_files or tensor_files)[-1]]
 
     logging.info(f"Loaded weights: {ckpt_desc} | Evaluating {len(files_to_eval)} storm file(s)...")
 
@@ -185,6 +190,30 @@ if __name__ == '__main__':
     parser.add_argument('--start-t', type = int, default = 0, help = "Starting hour index within storm cube.")
     parser.add_argument('--file', type = str, default = None, help = "Specific structured_surge_*.nc file or event substring.")
     parser.add_argument('--all-val', action = 'store_true', help = "Evaluate across all stratified held-out validation storms.")
+
+    # Paired benchmark & reproducible audit CLI extensions
+    parser.add_argument('--benchmark', action = 'store_true', help = "Run reproducible paired benchmark, audit, runtime, and reporting suite.")
+    parser.add_argument('--checkpoint', type = str, default = None, help = "Explicit checkpoint path for --benchmark mode.")
+    parser.add_argument('--split', choices = ['val', 'in-sample-exploratory'], default = 'val', help = "Evaluation split policy for --benchmark.")
+    parser.add_argument('--seed', type = int, default = 42, help = "PRNG seed for --benchmark.")
+    parser.add_argument('--output-dir', type = str, default = None, help = "Output directory for --benchmark artifacts.")
+    parser.add_argument('--allow-adapted-14to19', action = 'store_true', help = "Opt-in to SO(2)-adapted 14ch->19ch loading (labels 2,880 zero-padded weights).")
+    parser.add_argument('--extended-horizons', type = int, nargs = '*', default = [48, 72], help = "Extended horizons evaluated where complete.")
+    parser.add_argument('--run-runtime', action = 'store_true', help = "Run P0 24h runtime and GPU memory benchmark.")
+    parser.add_argument('--warmup-repeats', type = int, default = 3, help = "Warmup rollout count for runtime profiling.")
+    parser.add_argument('--timed-repeats', type = int, default = 20, help = "Timed rollout count for runtime profiling.")
+    parser.add_argument('--run-sensitivity', action = 'store_true', help = "Run P1 initial-state elevation perturbation sensitivity test.")
+    parser.add_argument('--all-windows', action = 'store_true', help = "Evaluate across all eligible 24h starting windows with causal harmonic baseline.")
+    parser.add_argument('--phase2-audit', action = 'store_true', help = "Run Phase 2 variable-level manifest & Bay of Bengal pilot feasibility audit.")
+    parser.add_argument('--harmonic-min-history-hrs', type = float, default = 36.0, help = "Minimum causal history hours required for 4-constituent harmonic baseline.")
+    parser.add_argument('--tensor-dir', type=Path, default=TRAINING_TENSORS_DIR, help='Cube directory for paired benchmark')
+    parser.add_argument('--mode', choices=['direct','residual'], default='direct')
     args = parser.parse_args()
+    if args.mode == 'residual' and not args.benchmark:
+        parser.error('Residual evaluation requires --benchmark with a compatible checkpoint')
+
+    if args.benchmark:
+        from benchmark_eval import run_benchmark_cli
+        raise SystemExit(run_benchmark_cli(args))
 
     eval_24h_rollout(rollout_hrs = args.hours, start_t = args.start_t, target_file = args.file, eval_all_val = args.all_val)
